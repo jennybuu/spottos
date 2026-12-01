@@ -19,12 +19,10 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  pubblica:
+  # Fase 1: scarica i dati e prepara il sito
+  prepara:
     runs-on: ubuntu-latest
     timeout-minutes: 120
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - name: Prendo i file del progetto
         uses: actions/checkout@v5
@@ -48,10 +46,18 @@ jobs:
           cp -r data _site/
 
       - name: Carico il sito
-        uses: actions/upload-pages-artifact@v5
+        uses: actions/upload-pages-artifact@v4
         with:
           path: _site
 
+  # Fase 2: pubblica il sito preparato
+  pubblica:
+    needs: prepara
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - name: Pubblico il sito
         id: deploy
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
