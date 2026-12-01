@@ -1,0 +1,57 @@
+# Toscana F2F Location Finder — scarica i dati e pubblica il sito su GitHub Pages.
+# Parte da solo: ogni notte, ogni volta che carichi un file nuovo, oppure a mano dalla scheda "Actions".
+name: Aggiorna dati e pubblica il sito
+
+on:
+  schedule:
+    - cron: '23 1 * * *'   # ogni notte alle 2:23 (ora italiana invernale)
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Prendo i file del progetto
+        uses: actions/checkout@v5
+
+      - name: Preparo Node.js
+        uses: actions/setup-node@v5
+        with:
+          node-version: 22
+
+      - name: Scarico i luoghi della Toscana da OpenStreetMap
+        run: node scarica-dati.mjs
+        env:
+          SITO: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}/
+          EVENTO: ${{ github.event_name }}
+          SERPAPI_KEY: ${{ secrets.SERPAPI_KEY }}   # facoltativa: eventi automatici da Google Events
+
+      - name: Preparo il sito
+        run: |
+          mkdir -p _site
+          cp index.html _site/
+          cp -r data _site/
+
+      - name: Carico il sito
+        uses: actions/upload-pages-artifact@v5
+        with:
+          path: _site
+
+      - name: Pubblico il sito
+        id: deploy
+        uses: actions/deploy-pages@v5
