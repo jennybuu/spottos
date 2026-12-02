@@ -16,7 +16,7 @@ const SERPAPI = process.env.SERPAPI_URL || 'https://serpapi.com/search.json';
 const UA = 'ToscanaF2F-LocationFinder/1.0 (GitHub Actions; aggiornamento notturno)';
 
 // Solo i dati che servono all'app (contatti, indirizzo, orari, tipo di luogo)
-const TENGO = ['name', 'brand', 'operator', 'shop', 'amenity', 'leisure', 'sport', 'healthcare',
+const TENGO = ['name', 'brand', 'operator', 'brand:wikidata', 'operator:wikidata', 'shop', 'amenity', 'leisure', 'sport', 'healthcare',
   'addr:street', 'addr:place', 'addr:housenumber', 'addr:postcode', 'addr:city', 'addr:town', 'addr:village', 'addr:province',
   'phone', 'contact:phone', 'mobile', 'contact:mobile', 'phone:mobile', 'email', 'contact:email',
   'website', 'contact:website', 'url', 'opening_hours'];
@@ -84,8 +84,11 @@ foreach.comuni->.c(
     visti.add(id);
     const lat = e.lat ?? e.center?.lat, lon = e.lon ?? e.center?.lon;
     if (lat == null) continue;
+    const g = e.tags || {};
+    if (!(g.name || g.brand || g.operator)) continue;                                   // senza nome: non utile
+    if (g.opening_hours === 'closed' || g.disused === 'yes' || (g.end_date && g.end_date < new Date().toISOString().slice(0, 10))) continue; // chiuso
     const t = {};
-    for (const k of TENGO) if (e.tags?.[k]) t[k] = e.tags[k];
+    for (const k of TENGO) if (g[k]) t[k] = g[k];
     luoghi.push([id, +lat.toFixed(6), +lon.toFixed(6), comune, t]);
   }
   if (!luoghi.length) throw new Error('nessun luogo ricevuto');
@@ -117,13 +120,15 @@ const oggiISO = () => new Date().toISOString().slice(0, 10);
 
 function tipoEvento(testo) {
   const t = testo.toLowerCase();
-  if (/natal|christmas|babbo|presep|weihnacht|avvento/.test(t)) return 'natale';
-  if (/congress|convegn|conferenz|summit|forum|simposi|meeting|workshop/.test(t)) return 'convegno';
-  if (/\bvin[oi]\b|wine|degust|cantin|calici|enolog/.test(t)) return 'vino';
+  if (/congress|convegn|conferenz|simposi|summit|forum|seminari|workshop|corso ecm|\becm\b|meeting/.test(t)) return 'convegno';
+  const show = /concert|spettacol|teatro|cinema|recital|musical|opera lirica|balletto|danza|cabaret|stand.?up|show\b|live\b/.test(t);
+  if (show && !/mercat|villaggio|market|fiera|bancarell/.test(t)) return 'spettacolo';
+  if (/natal|christmas|babbo|presep|weihnacht|avvento|befana|capodanno/.test(t)) return 'natale';
+  if (/\bvin[oi]\b|wine|degust|cantin|calici|enolog|enogastronom/.test(t)) return 'vino';
   if (/piant|fior|vivai|garden|giardin|florovivai|orchide/.test(t)) return 'piante';
-  if (/fiera|expo|salone|fair|esposizion/.test(t)) return 'fiera';
-  if (/mercat|market|sagra|antiquar|vintage|artigian/.test(t)) return 'mercato';
-  return null; // concerti, spettacoli ecc.: non utili per il lavoro F2F
+  if (/fiera|expo|salone|fair|esposizion|mostra mercato/.test(t)) return 'fiera';
+  if (/mercat|market|sagra|antiquar|vintage|artigian|bancarell/.test(t)) return 'mercato';
+  return 'evento';
 }
 
 const MESI = { jan: 0, feb: 1, mar: 2, apr: 3, may: 4, jun: 5, jul: 6, aug: 7, sep: 8, oct: 9, nov: 10, dec: 11 };
@@ -155,6 +160,27 @@ async function geocodifica(indirizzo) { // Nominatim: 1 richiesta al secondo, co
 }
 
 const chiaveEvento = e => `${String(e.name).toLowerCase().replace(/[^a-z0-9à-ù]+/g, ' ').trim()}|${e.from}`;
+
+// mercati fissi verificati (file mercati.json): si aggiunge la posizione sulla mappa se manca
+async function aggiornaMercati() {
+  console.log('\n▶ Mercati fissi (mercati.json)');
+  let lista = [];
+  try { lista = JSON.parse(await (await import('node:fs/promises')).readFile('mercati.json', 'utf8')); }
+  catch (e) { console.log(e.code === 'ENOENT' ? '   ℹ nessun file mercati.json' : '   ⚠ mercati.json non valido: ' + e.message); return; }
+  const out = [];
+  for (const m of Array.isArray(lista) ? lista : []) {
+    if (!m.nome || !m.prov || !m.comune) { console.log('   ⚠ mercato senza nome, provincia o comune: saltato'); continue; }
+    if (m.lat == null || m.lon == null) {
+      const g = await posizione(m.indirizzo ? `${m.indirizzo}, ${m.comune}` : m.comune, m.comune, m.prov);
+      if (!g) { console.log(`   ⚠ posizione non trovata per "${m.nome}": aggiungi lat e lon`); continue; }
+      Object.assign(m, { lat: g.lat, lon: g.lon });
+      await attesa(1100);
+    }
+    out.push({ id: norm(m.nome).replace(/[^a-z0-9]+/g, '-'), ...m });
+  }
+  await writeFile('data/mercati.json', JSON.stringify({ u: new Date().toISOString(), m: out }));
+  console.log(`   ✔ ${out.length} mercati fissi`);
+}
 
 async function aggiornaEventi(comuni) {
   console.log('\n▶ Eventi');
@@ -211,7 +237,10 @@ async function aggiornaEventi(comuni) {
       } catch (e) { console.log(`   ⚠ "${q}": ${e.message}`); }
     }
   } else console.log('   ℹ SERPAPI_KEY non impostata: solo eventi inseriti a mano');
+  // 4. radar: siti che raccolgono gli eventi della Toscana (gratis, senza limiti di ricerche)
+  await radarEventi(eventi, oggi, comuni);
   const lista = [...eventi.values()].sort((a, b) => a.from.localeCompare(b.from));
+  await writeFile('data/fonti-stato.json', JSON.stringify({ u: new Date().toISOString(), f: STATO_FONTI }));
   await writeFile('data/eventi.json', JSON.stringify({ u: new Date().toISOString(), e: lista }));
   console.log(`   ✔ ${lista.length} eventi salvati`);
 }
@@ -271,10 +300,10 @@ async function aggiornaContatti(province) {
   if (SITO) { try { const r = await fetch(`${SITO}data/contatti.json?t=${Date.now()}`, { signal: AbortSignal.timeout(30_000) }); if (r.ok) archivio = (await r.json()).s || {}; } catch {} }
   const usi = new Map(); // sito → quanti luoghi lo usano (per riconoscere i siti delle catene)
   for (const d of province) for (const [, , , , t] of d.p) {
-    const w = t.website || t['contact:website'] || t.url; if (!w) continue;
+    const w = t.website || t['contact:website'] || t.url || t['website:marchio']; if (!w) continue;
     const manca = !(t.email || t['contact:email']) || !(t.phone || t['contact:phone'] || t.mobile || t['contact:mobile']);
     const k = chiaveSito(w); if (!k) continue;
-    const u = usi.get(k) || { w, n: 0, manca: false }; u.n++; u.manca ||= manca; usi.set(k, u);
+    const u = usi.get(k) || { w, n: 0, manca: false }; u.n += (w === t['website:marchio'] ? 4 : 1); u.manca ||= manca; usi.set(k, u);
   }
   const daFare = [...usi.entries()].filter(([k, u]) => u.manca && (!archivio[k] || Date.now() - Date.parse(archivio[k].d) > ricontrollo)).slice(0, SOLO_PRECEDENTI ? 0 : SITI_PER_NOTTE);
   console.log(`   ${usi.size} siti in archivio, ${daFare.length} da controllare stanotte`);
@@ -294,6 +323,463 @@ async function aggiornaContatti(province) {
   for (const k of Object.keys(archivio)) if (!usi.has(k)) delete archivio[k]; // siti non più usati
   await writeFile('data/contatti.json', JSON.stringify({ u: new Date().toISOString(), s: archivio }));
   console.log(`   ✔ contatti trovati su ${ok} siti stanotte`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// INDIRIZZI: per i luoghi senza via su OpenStreetMap, la ricava dalla posizione GPS (Photon, OpenStreetMap)
+// e la ricorda per 6 mesi. Così ogni scheda ha via, civico (se esiste), CAP e città.
+// ─────────────────────────────────────────────────────────────────────────────
+const INDIRIZZI_PER_NOTTE = +(process.env.INDIRIZZI_PER_NOTTE || 4000);
+const PHOTON = process.env.PHOTON || 'https://photon.komoot.io';
+const WIKIDATA = process.env.WIKIDATA || 'https://www.wikidata.org/w/api.php';
+async function completaIndirizzi(province) {
+  console.log('\n▶ Indirizzi');
+  let archivio = {};
+  if (SITO) { try { const r = await fetch(`${SITO}data/indirizzi.json?t=${Date.now()}`, { signal: AbortSignal.timeout(30_000) }); if (r.ok) archivio = (await r.json()).a || {}; } catch {} }
+  const seiMesi = 180 * 864e5, daFare = [];
+  const posto = (lat, lon) => `${lat.toFixed(5)},${lon.toFixed(5)}`;
+  const applica = (t, a) => {
+    if (!a || !a.s) return false;
+    t['addr:street'] = a.s; if (a.h && !t['addr:housenumber']) t['addr:housenumber'] = a.h;
+    if (a.p && !t['addr:postcode']) t['addr:postcode'] = a.p; if (a.c && !t['addr:city']) t['addr:city'] = a.c;
+    t['addr:fonte'] = 'posizione'; return true;
+  };
+  let senza = 0;
+  for (const d of province) for (const r of d.p) {
+    const t = r[4]; if (t['addr:street'] || t['addr:place']) continue;
+    senza++;
+    const k = posto(r[1], r[2]), a = archivio[k];
+    if (a && Date.now() - a.d < seiMesi) applica(t, a); else daFare.push(r);
+  }
+  const lista = SOLO_PRECEDENTI ? [] : daFare.slice(0, INDIRIZZI_PER_NOTTE);
+  console.log(`   ${senza} luoghi senza via su OpenStreetMap, ${lista.length} da cercare stanotte`);
+  let i = 0, ok = 0;
+  const lavoratore = async () => {
+    while (i < lista.length) {
+      const r = lista[i++], k = posto(r[1], r[2]);
+      try {
+        const res = await fetch(`${PHOTON}/reverse?lat=${r[1]}&lon=${r[2]}&lang=it&limit=1`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15_000) });
+        const p = (await res.json()).features?.[0]?.properties || {};
+        archivio[k] = { s: p.street || (p.type === 'street' ? p.name : '') || '', h: p.housenumber || '', p: p.postcode || '', c: p.city || p.locality || p.district || '', d: Date.now() };
+        if (applica(r[4], archivio[k])) ok++;
+      } catch {}
+      await attesa(150); // uso moderato del servizio gratuito
+    }
+  };
+  await Promise.all(Array.from({ length: 4 }, lavoratore));
+  await writeFile('data/indirizzi.json', JSON.stringify({ u: new Date().toISOString(), a: archivio }));
+  console.log(`   ✔ ${ok} indirizzi completati stanotte`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// CATENE: per i punti vendita senza sito né contatti (es. supermercati, farmacie di gruppo),
+// prende dal registro pubblico Wikidata il sito ufficiale del marchio (e telefono/email se presenti).
+// Nella scheda sono indicati come "contatto generale del marchio".
+// ─────────────────────────────────────────────────────────────────────────────
+async function contattiDelleCatene(province) {
+  console.log('\n▶ Contatti delle catene');
+  const ids = new Set();
+  for (const d of province) for (const [, , , , t] of d.p) {
+    const q = t['brand:wikidata'] || t['operator:wikidata'];
+    if (q && /^Q\d+$/.test(q) && !(t.website || t['contact:website'] || t.url)) ids.add(q);
+  }
+  const marchi = {};
+  const lista = [...ids];
+  for (let i = 0; i < lista.length; i += 50) {
+    try {
+      const r = await fetch(`${WIKIDATA}?action=wbgetentities&props=claims&format=json&ids=${lista.slice(i, i + 50).join('|')}`,
+        { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30_000) });
+      const j = await r.json();
+      for (const [q, en] of Object.entries(j.entities || {})) {
+        const v = p => en.claims?.[p]?.find(c => c.rank !== 'deprecated')?.mainsnak?.datavalue?.value;
+        const web = v('P856'), tel = v('P1329'), mail = v('P968');
+        marchi[q] = { w: typeof web === 'string' ? web : '', t: typeof tel === 'string' ? tel : '', e: typeof mail === 'string' ? mail.replace(/^mailto:/, '') : '' };
+      }
+    } catch (e) { console.log('   ⚠ Wikidata:', e.message); }
+    await attesa(1000);
+  }
+  let n = 0;
+  for (const d of province) for (const [, , , , t] of d.p) {
+    const m = marchi[t['brand:wikidata'] || t['operator:wikidata']]; if (!m) continue;
+    if (m.w && !(t.website || t['contact:website'] || t.url)) { t['website:marchio'] = m.w; n++; }
+    if (m.t) t['phone:marchio'] = m.t;
+    if (m.e) t['email:marchio'] = m.e;
+  }
+  console.log(`   ✔ ${Object.keys(marchi).length} marchi, ${n} punti vendita collegati al sito del marchio`);
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// RADAR EVENTI: ogni notte legge i siti che raccolgono gli eventi della Toscana e prende,
+// per ogni evento futuro: nome, date, orari, indirizzo, comune, organizzatore e contatti pubblicati.
+//  • eventiesagre.it (migliaia di eventi toscani: fiere, mercati, sagre, mostre mercato, spettacoli...)
+//  • i siti elencati in fonti-eventi.json (se pubblicano gli eventi nel formato standard schema.org)
+// Ogni evento conserva il link alla pagina da cui è stato preso. Nessun dato inventato.
+// ─────────────────────────────────────────────────────────────────────────────
+const RADAR_BASE = process.env.RADAR_BASE || 'https://www.eventiesagre.it';
+const SIGLE = Object.keys(NOMI_PROV).join('|');
+const htmlTesto = h => String(h)
+  .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, ' ')
+  .replace(/<br\s*\/?>|<\/(p|div|li|h\d|tr|td|dt|dd|section|article)>/gi, '\n')
+  .replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&amp;/g, '&').replace(/&#0?39;|&apos;|&rsquo;/g, "'").replace(/&quot;/g, '"')
+  .replace(/&egrave;/g, 'è').replace(/&agrave;/g, 'à').replace(/&ograve;/g, 'ò').replace(/&ugrave;/g, 'ù').replace(/&igrave;/g, 'ì').replace(/&eacute;/g, 'é')
+  .replace(/[ \t]+/g, ' ').replace(/ *\n[\s]*/g, '\n');
+const isoDa = s => { const m = String(s || '').match(/(\d{1,2})\/(\d{1,2})\/(\d{4})/); return m ? `${m[3]}-${m[2].padStart(2, '0')}-${m[1].padStart(2, '0')}` : ''; };
+const titoloBello = s => String(s).replace(/\s+/g, ' ').trim();
+
+function leggiSchedaEventiesagre(html, url) {
+  const t = htmlTesto(html);
+  const iDove = t.search(/\bDate:|\bDal:|\bDove:/);                       // la scheda inizia da qui (evita menu e piè di pagina)
+  if (iDove < 0) return null;
+  const sch = t.slice(Math.max(0, iDove - 50));
+  const dal = isoDa((sch.match(/\bDal:?\s*(\d{1,2}\/\d{1,2}\/\d{4})/i) || [])[1]) || isoDa((sch.match(/\bIl:?\s*(\d{1,2}\/\d{1,2}\/\d{4})/) || [])[1]);
+  if (!dal) return null;
+  const al = isoDa((sch.match(/\bAl:?\s*(\d{1,2}\/\d{1,2}\/\d{4})/i) || [])[1]) || dal;
+  const dove = ((sch.match(/Dove:\s*([\s\S]*?)(?:\n\s*Contatti|\n\s*Fonte|Scheda Evento)/i) || [])[1] || '')
+    .split('\n').map(x => x.trim()).filter(x => x && !/^logo comune$/i.test(x) && !/^toscana\s*-\s*italia$/i.test(x));
+  const riga = (sch.match(/Scheda Evento([\s\S]{0,700})/i) || [])[1] || '';
+  const cp = [...`${riga}\n${sch}`.matchAll(new RegExp(`([A-ZÀ-Ù][A-Za-zÀ-ù'.\\- ]{1,40}?)\\s*\\((${SIGLE})\\)`, 'g'))][0];
+  if (!cp) return null;                                                     // non è in Toscana (o comune non indicato)
+  cp[1] = cp[1].split(/\s[-–]\s|,\s*/).pop().trim();                       // "Teatro del Giglio - Lucca" → "Lucca"
+  const ore = riga.match(/dalle ore (\d{1,2}[:.]\d{2})(?:\s*alle ore (\d{1,2}[:.]\d{2}))?/i);
+  // contatti: solo dentro la scheda dell'evento, mai quelli del sito
+  const hIni = html.search(/Dove:|Dal:|Date:/i), hSch = hIni >= 0 ? html.slice(hIni, hIni + 20000) : '';
+  const bloccoHtml = (hSch.match(/Contatti([\s\S]*?)(?:Fonte|Scheda Evento)/i) || [])[1] || '';
+  const bloccoTxt = (sch.match(/Contatti([\s\S]*?)(?:\n\s*Fonte|Scheda Evento|Evento Passato)/i) || [])[1] || '';
+  const tel = [...bloccoTxt.matchAll(/(?:Tel\.?|Telefono|Cell\.?|Cellulare)\s*:?\s*([+\d][\d .\/-]{5,20}\d)/gi)].map(m => m[1].replace(/\s+/g, ' ').trim());
+  const email = [...new Set([...hSch.matchAll(/mailto:([^"'?\s>]+)/gi), ...bloccoTxt.matchAll(/([\w.+-]+@[\w-]+(?:\.[\w-]+)+)/g)]
+    .map(m => decodeURIComponent(m[1]).toLowerCase()).filter(e => !/eventiesagre/.test(e)))];
+  const links = [...bloccoHtml.matchAll(/href=["']([^"']+)["'][^>]*>([\s\S]*?)<\/a>/gi)].map(m => ({ h: m[1], t: m[2].replace(/<[^>]+>/g, '').trim() }));
+  const web = (links.find(l => /sito/i.test(l.t) && /^https?:/.test(l.h) && !/eventiesagre|facebook|instagram/i.test(l.h)) || {}).h || '';
+  const fb = (links.find(l => /facebook\.com/i.test(l.h)) || {}).h || '';
+  const org = ((sch.match(/\n\s*Fonte\s*:?\s*\n?\s*([^\n]{2,90})/i) || [])[1] || '').replace(/Evento Passato.*$/i, '').trim();
+  const nomeH1 = titoloBello(htmlTesto((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || ''));
+  const slug = decodeURIComponent(url.split('/').pop().replace(/^\d+_/, '').replace(/\.html$/, '').replace(/\+/g, ' '));
+  return {
+    name: nomeH1 && nomeH1.length > 4 && nomeH1.length < 160 ? nomeH1 : slug, from: dal, to: al < dal ? dal : al,
+    prov: cp[2], comune: cp[1].trim(), addr: [dove[0] || '', cp[1].trim()].filter(Boolean).join(', '),
+    time: ore ? `dalle ${ore[1].replace('.', ':')}${ore[2] ? ' alle ' + ore[2].replace('.', ':') : ''}` : '',
+    site: web || url, org: { n: org, web, phone: tel[0] || '', email: email[0] || '', fb },
+    fonte: 'eventiesagre.it', fonteUrl: url,
+  };
+}
+
+async function radarEventi(eventi, oggi, comuni = []) {
+  console.log('\n▶ Radar eventi');
+  const giaVisti = new Set([...eventi.values()].map(e => e.rid).filter(Boolean));
+  const primaVolta = giaVisti.size < 100;
+  const pagine = +(process.env.RADAR_PAGINE || (primaVolta ? 260 : 80));     // elenco: 10 eventi per pagina, i più recenti per primi
+  const limite = new Date(Date.now() + 240 * 864e5).toISOString().slice(0, 10); // eventi fino a 8 mesi da oggi
+  // 1) elenco degli eventi toscani (solo i collegamenti alle schede)
+  const schede = new Map();
+  for (let p = 0; p < pagine; p++) {
+    const url = `${RADAR_BASE}/cerca/cat/sez/mesi/Toscana/prov/cit/rilib${p ? `/pag-${p}.htm` : ''}`;
+    try {
+      const pg = await pagina(url);
+      if (!pg) break;
+      let nuove = 0;
+      for (const m of pg.html.matchAll(/href=["'](?:https?:\/\/www\.eventiesagre\.it)?(\/([A-Za-z_+%0-9]+)\/(\d{6,9})_[^"'#?]+\.html)["']/g)) {
+        const [, perc, cat, id] = m;
+        if (/^Itinerari/i.test(cat) || schede.has(id)) continue;           // escursioni e visite guidate: non servono al F2F
+        schede.set(id, RADAR_BASE + perc); nuove++;
+      }
+      if (!nuove && p > 3) break;
+    } catch (e) { console.log(`   ⚠ pagina elenco ${p}: ${e.message}`); }
+    await attesa(400);
+  }
+  const daLeggere = [...schede.entries()].filter(([id]) => !giaVisti.has('eas-' + id));
+  console.log(`   ${schede.size} eventi in elenco, ${daLeggere.length} schede nuove da leggere`);
+  // 2) lettura delle schede nuove (3 alla volta, con pause)
+  let i = 0, presi = 0, fuori = 0;
+  const geo = new Map();
+  const lavoratore = async () => {
+    while (i < daLeggere.length) {
+      const [id, url] = daLeggere[i++];
+      try {
+        const pg = await pagina(url);
+        const e = pg && leggiSchedaEventiesagre(pg.html, url);
+        if (!e || /calendario mensile|eventi e sagre regione/i.test(e.name)) { fuori++; continue; }
+        if (e.to < oggi || e.from > limite) { fuori++; continue; }
+        e.kind = tipoEvento(`${e.name} ${url.split('/')[3] || ''}`);
+        e.rid = 'eas-' + id; e.auto = true; e.visto = oggi;
+        if ((Date.parse(e.to) - Date.parse(e.from)) / 864e5 > 60) e.lungo = true;   // periodi lunghi: verificare i giorni sul sito
+        const k = `${e.addr}|${e.comune}`;
+        if (!geo.has(k)) geo.set(k, await posizione(`${e.addr}`, e.comune, e.prov));
+        const g = geo.get(k); if (!g) { fuori++; continue; }
+        Object.assign(e, g);
+        eventi.set(chiaveEvento(e), e); presi++;
+      } catch {}
+      await attesa(300);
+    }
+  };
+  await Promise.all(Array.from({ length: 3 }, lavoratore));
+  console.log(`   ✔ ${presi} eventi nuovi dal radar (${fuori} scartati: passati, troppo lontani o fuori Toscana)`);
+  STATO_FONTI.push({ fonte: 'eventiesagre.it', eventi: presi, metodo: 'lettore dedicato (solo eventi nuovi)', data: oggi });
+  await fontiAggiuntive(eventi, oggi, limite, comuni);
+}
+
+// posizione sulla mappa: prima l'indirizzo, altrimenti il centro del comune (Photon, OpenStreetMap)
+const centri = new Map();
+async function posizione(indirizzo, comune, prov) {
+  const cerca = async q => {
+    try {
+      const r = await fetch(`${PHOTON}/api/?q=${encodeURIComponent(q)}&limit=1&bbox=9.6,42.2,12.4,44.5`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(15_000) });
+      const f = (await r.json()).features?.[0];
+      return f ? { lat: +f.geometry.coordinates[1].toFixed(5), lon: +f.geometry.coordinates[0].toFixed(5) } : null;
+    } catch { return null; }
+  };
+  const viaUtile = indirizzo && norm(indirizzo) !== norm(comune) && !/^centro storico/i.test(indirizzo);
+  const p = viaUtile ? await cerca(`${indirizzo}, ${prov}`) : null;
+  if (p) return { ...p, approx: false };
+  const k = `${comune}|${prov}`;
+  if (!centri.has(k)) centri.set(k, await cerca(`${comune}, ${NOMI_PROV[prov]}, Toscana`));
+  const c = centri.get(k);
+  return c ? { ...c, approx: true } : null;
+}
+const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
+
+// altri siti (file fonti-eventi.json). Per ogni fonte prova, in ordine:
+//  1. lettore dedicato (es. "tipo": "destinationflorence")
+//  2. calendario WordPress "The Events Calendar" (API pubblica del sito)
+//  3. file calendario .ics
+//  4. eventi in formato standard schema.org nella pagina e nelle sue schede
+//  5. solo se "lettura": "pagina": titolo, date e comune letti dal testo della scheda (regole severe)
+const STATO_FONTI = [];
+async function fontiAggiuntive(eventi, oggi, limite, comuni) {
+  let fonti = [];
+  try { fonti = JSON.parse(await (await import('node:fs/promises')).readFile('fonti-eventi.json', 'utf8')); } catch { return; }
+  const nomiComuni = comuni.map(c => ({ n: c.n, k: norm(c.n), p: c.p })).filter(c => c.k.length > 3).sort((a, b) => b.k.length - a.k.length);
+  const aggiungi = async (e, fonte) => {
+    if (!e || !e.name || !e.from || !e.prov) return false;
+    if ((e.to || e.from) < oggi || e.from > limite) return false;
+    const g = await posizione(e.addr, e.comune, e.prov); if (!g) return false;
+    Object.assign(e, g, { kind: tipoEvento(`${e.name} ${e.descr || ''} ${e.cat || ''}`), auto: true, visto: oggi, fonte });
+    delete e.descr; delete e.cat;
+    eventi.set(chiaveEvento(e), e); return true;
+  };
+  for (const f of Array.isArray(fonti) ? fonti : []) {
+    if (f.attiva === false) continue;
+    const nome = f.nome || f.url || f.tipo;
+    let presi = 0, metodo = '';
+    try {
+      if (f.tipo === 'destinationflorence') { metodo = 'lettore dedicato'; for (const e of await destinationFlorence(oggi, new Set([...eventi.values()].filter(e => e.fonteUrl && e.visto && (Date.parse(oggi) - Date.parse(e.visto)) < 7 * 864e5).map(e => e.fonteUrl)))) if (await aggiungi(e, 'Destination Florence (Comune di Firenze)')) presi++; }
+      else if (f.url) {
+        const host = new URL(f.url).hostname, base = new URL(f.url).origin;
+        // 2. calendario WordPress
+        const wp = await calendarioWordPress(base, oggi, f.prov);
+        if (wp.length) { metodo = 'calendario WordPress'; for (const e of wp) if (await aggiungi(e, f.nome || host)) presi++; }
+        else {
+          const pg = await pagina(f.url);
+          if (!pg) throw new Error('pagina non leggibile');
+          // altre pagine dell'elenco (es. "elenchi": [...] oppure "pagine": 6 con "pagina": "...?page={n}")
+          const elenchi = [...(f.elenchi || []), ...Array.from({ length: Math.max(0, (+f.pagine || 1) - 1) }, (_, i) => (f.pagina || '').replace('{n}', i + 1)).filter(Boolean)];
+          for (const u of elenchi) { try { const p2 = await pagina(u); if (p2) pg.html += '\n' + p2.html; } catch {} await attesa(400); }
+          // 3. file .ics collegato
+          const ics = (pg.html.match(/href=["']([^"']+(?:\.ics|[?&]ical=1)[^"']*)["']/i) || [])[1];
+          let lista = ics ? await calendarioIcs(new URL(ics, pg.url).href, f.prov, nomiComuni) : [];
+          if (lista.length) metodo = 'file calendario .ics';
+          // 4. formato standard nella pagina e nelle schede collegate
+          if (!lista.length) {
+            const link = [...new Set([...pg.html.matchAll(/href=["']([^"'#]+)["']/g)].map(m => { try { return new URL(m[1], pg.url).href; } catch { return null; } })
+              .filter(u => u && new URL(u).hostname === host && u !== pg.url && !/\.(pdf|jpe?g|png|zip|docx?)$/i.test(u) && (f.filtro ? new RegExp(f.filtro, 'i').test(u) : /event|agenda|appuntament|manifestaz|spettacol|congress|convegn|fier|mercat|corso|corsi|formazione/i.test(new URL(u).pathname))))].slice(0, +(f.max || 40));
+            const pagine = [pg];
+            for (const u of link) { try { const p2 = await pagina(u); if (p2) pagine.push(p2); } catch {} await attesa(400); }
+            // per ogni scheda: prima il formato standard, altrimenti (se permesso) la lettura del testo
+            const metodi = new Set();
+            for (const [n, p2] of pagine.entries()) {
+              const std = eventiSchema(p2.html, p2.url, f.prov);
+              if (std.length) { metodi.add('formato standard'); for (const e of std) lista.push({ ...e, fonteUrl: p2.url }); continue; }
+              if (n > 0 && f.lettura === 'pagina') { const e = dalTesto(p2.html, p2.url, f, nomiComuni, oggi); if (e) { lista.push(e); metodi.add('lettura della pagina'); } }
+            }
+            metodo = [...metodi].join(' + ');
+          }
+          for (const e of lista) if (await aggiungi({ fonteUrl: e.fonteUrl || f.url, ...e }, f.nome || host)) presi++;
+        }
+      }
+      console.log(`   ✔ ${nome}: ${presi} eventi${metodo ? ` (${metodo})` : ''}`);
+    } catch (e) { console.log(`   ⚠ ${nome}: ${e.message}`); }
+    STATO_FONTI.push({ fonte: nome, eventi: presi, metodo: metodo || 'nessun evento leggibile', data: oggi });
+  }
+}
+
+// Destination Florence (portale turistico del Comune di Firenze): schede da mappa del sito
+async function destinationFlorence(oggi, giaLette = new Set()) {
+  const base = 'https://www.destinationflorence.com';
+  const idx = await (await fetch(`${base}/sitemap.xml`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30_000) })).text();
+  const figli = [...idx.matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => m[1].replace(/&amp;/g, '&'));
+  const schede = [];
+  for (const f of figli.length ? figli : [`${base}/sitemap.xml`]) {
+    try {
+      const x = await (await fetch(f, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(30_000) })).text();
+      for (const m of x.matchAll(/<url>\s*<loc>([^<]*\/it\/eventi\/[^<]+)<\/loc>(?:\s*<lastmod>([^<]+)<\/lastmod>)?/g)) schede.push({ u: m[1], d: m[2] || '' });
+    } catch {}
+    await attesa(500);
+  }
+  // le più aggiornate per prime; massimo 400 schede a notte
+  schede.sort((a, b) => b.d.localeCompare(a.d));
+  const out = [];
+  let lette = 0;
+  // schede già lette nell'ultima settimana: si saltano (si rileggono ogni 7 giorni per gli aggiornamenti)
+  for (const { u } of schede.filter(x => !giaLette.has(x.u)).slice(0, +(process.env.DFL_MAX || 250))) {
+    try { const pg = await pagina(u); if (pg) { out.push(...leggiDestinationFlorence(pg.html, u, oggi)); lette++; } } catch {}
+    await attesa(400);
+  }
+  console.log(`   Destination Florence: ${schede.length} schede in mappa, ${lette} lette`);
+  return out;
+}
+function leggiDestinationFlorence(html, url, oggi) {
+  const t = htmlTesto(html);
+  const titolo = titoloBello(htmlTesto((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || ''));
+  if (!titolo) return [];
+  const inizio = t.indexOf(titolo), corpo = t.slice(inizio >= 0 ? inizio : 0);
+  const fine = corpo.search(/\n(?:Potrebbe interessarti|Ti potrebbe interessare|Scopri anche|Newsletter|Seguici)/i);
+  const sch = fine > 0 ? corpo.slice(0, fine) : corpo.slice(0, 8000);
+  const val = lab => (sch.match(new RegExp(`\\n${lab}\\s*\\n\\s*([^\\n]{2,120})`, 'i')) || [])[1]?.trim() || '';
+  const comune = val('Comuni') || 'Firenze';
+  const sitoWeb = ((html.slice(html.indexOf(titolo)).match(/Sito web[\s\S]{0,300}?href=["'](https?:[^"']+)["']/i) || [])[1]) || '';
+  const htmlSch = html.slice(Math.max(0, html.indexOf(titolo)), html.indexOf(titolo) + 30000);
+  const email = ((htmlSch.match(/mailto:([^"'?\s>]+)/i) || [])[1] || '').toLowerCase();
+  const tel = ((htmlSch.match(/href=["']tel:([^"']+)["']/i) || [])[1] || '').trim();
+  const pulisciMail = email && !/touristinfo@comune\.fi\.it/.test(email) ? email : '';
+  const categoria = (sch.match(/\n(Fiere, Mercati, Sagre|Mostre|Teatro|Musica[^\n]*|Film Festival|Cinema[^\n]*|Convegni[^\n]*|Congressi[^\n]*|Feste[^\n]*|Sport[^\n]*)\n/i) || [])[1] || '';
+  // ogni blocco "Quando" è un appuntamento (una pagina può averne più di uno, es. due piazze)
+  const blocchi = sch.split(/\nQuando\s*\n/i);
+  const out = [];
+  for (let b = 1; b < blocchi.length; b++) {
+    const prima = blocchi[b - 1].split('\n').map(x => x.trim()).filter(Boolean);
+    const sotto = (prima.reverse().find(x => x.length > 6 && !/^ogni |^(prezzi|dove|ingresso)/i.test(x) && !/^\d/.test(x)) || '');
+    const blocco = blocchi[b].split(/\n(?:Prezzi|Dove)\s*\n/i)[0];
+    const dove = (blocchi[b].match(/\nDove\s*\n\s*([^\n]{2,120})/i) || [])[1]?.trim() || '';
+    const date = [...blocco.matchAll(/(\d{2})\/(\d{2})\/(\d{4})/g)].map(m => `${m[3]}-${m[2]}-${m[1]}`);
+    if (!date.length) continue;
+    const ore = (blocco.match(/(\d{1,2}[:.]\d{2})\s*[-–]\s*(\d{1,2}[:.]\d{2})/) || []);
+    const intervallo = /\bdal\b|\bal\b|fino al/i.test(blocco) && date.length === 2;
+    const future = date.filter(d => d >= oggi).sort();
+    const e = {
+      name: blocchi.length > 2 && sotto ? sotto : titolo, prov: 'FI', comune, addr: dove ? `${dove}, ${comune}` : '',
+      time: ore[1] ? `${ore[1]} – ${ore[2]}` : '', site: sitoWeb || url, fonteUrl: url, cat: categoria,
+      org: { n: '', web: sitoWeb, phone: tel, email: pulisciMail, fb: '' }, rid: 'dfl-' + url.split('/').pop() + '-' + b,
+    };
+    if (intervallo) { e.from = date[0]; e.to = date[1]; if (e.to < oggi) continue; }
+    else { if (!future.length) continue; e.from = future[0]; e.to = future[future.length - 1]; e.dates = future; }
+    if ((Date.parse(e.to) - Date.parse(e.from)) / 864e5 > 60 && !e.dates) e.lungo = true;
+    out.push(e);
+  }
+  return out;
+}
+
+// calendario WordPress "The Events Calendar": API pubblica /wp-json/tribe/events/v1/events
+async function calendarioWordPress(base, oggi, provDefault) {
+  try {
+    const r = await fetch(`${base}/wp-json/tribe/events/v1/events?per_page=50&start_date=${oggi}`, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20_000) });
+    if (!r.ok) return [];
+    const j = await r.json();
+    return (j.events || []).map(x => {
+      const v = x.venue || {}, o = [].concat(x.organizer || [])[0] || {};
+      const cap = String(v.zip || ''), prov = ({ 50: 'FI', 56: 'PI', 57: 'LI', 55: 'LU', 51: 'PT', 59: 'PO', 52: 'AR', 53: 'SI', 58: 'GR', 54: 'MS' })[cap.slice(0, 2)] || provDefault;
+      return { name: htmlTesto(x.title || '').trim(), from: String(x.start_date || '').slice(0, 10), to: String(x.end_date || '').slice(0, 10), prov, comune: v.city || NOMI_PROV[prov] || '',
+        addr: [v.venue, v.address].filter(Boolean).join(', '), time: String(x.start_date || '').slice(11, 16) !== '00:00' ? `dalle ${String(x.start_date).slice(11, 16)}` : '',
+        site: x.website || x.url, fonteUrl: x.url, descr: htmlTesto(x.excerpt || '').slice(0, 300),
+        org: { n: htmlTesto(o.organizer || ''), web: o.website || '', phone: o.phone || '', email: o.email || '', fb: '' } };
+    }).filter(e => e.prov);
+  } catch { return []; }
+}
+
+// file calendario .ics
+async function calendarioIcs(url, provDefault, nomiComuni) {
+  try {
+    const r = await fetch(url, { headers: { 'User-Agent': UA }, signal: AbortSignal.timeout(20_000) });
+    const txt = (await r.text()).replace(/\r?\n[ \t]/g, '');
+    const out = [];
+    for (const blk of txt.split('BEGIN:VEVENT').slice(1)) {
+      const v = k => ((blk.match(new RegExp(`\\n${k}[^:\\n]*:([^\\n]*)`)) || [])[1] || '').replace(/\\,/g, ',').replace(/\\n/g, ' ').trim();
+      const d = s => (s.match(/(\d{4})(\d{2})(\d{2})/) || []).slice(1).join('-');
+      const luogo = v('LOCATION'), cap = (luogo.match(/\b(5\d{4})\b/) || [])[1] || '';
+      const c = nomiComuni.find(c => norm(luogo).includes(c.k));
+      const prov = ({ 50: 'FI', 56: 'PI', 57: 'LI', 55: 'LU', 51: 'PT', 59: 'PO', 52: 'AR', 53: 'SI', 58: 'GR', 54: 'MS' })[cap.slice(0, 2)] || c?.p || provDefault;
+      if (!prov) continue;
+      out.push({ name: v('SUMMARY'), from: d(v('DTSTART')), to: d(v('DTEND')) || d(v('DTSTART')), prov, comune: c?.n || NOMI_PROV[prov], addr: luogo, site: v('URL') || url, fonteUrl: v('URL') || url, descr: v('DESCRIPTION').slice(0, 300), org: { n: v('ORGANIZER').replace(/^.*CN=([^;:]+).*$/, '$1'), web: '', phone: '', email: (v('ORGANIZER').match(/mailto:([^\s;]+)/i) || [])[1] || '', fb: '' } });
+    }
+    return out.filter(e => e.name && e.from);
+  } catch { return []; }
+}
+
+// lettura del testo di una scheda (solo per le fonti con "lettura": "pagina"): regole severe
+//  - titolo = intestazione principale della scheda
+//  - date e comune cercati solo nel testo subito sotto il titolo (o nell'indirizzo della scheda)
+//  - eventi solo online / webinar / FAD scartati
+//  - telefono ed email presi solo se non sono quelli generici del sito (piè di pagina o stesso dominio)
+const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
+function dateDalTesto(t) {
+  const mesi = Object.keys(MESI_IT).join('|'), z = n => String(n).padStart(2, '0'), M = x => MESI_IT[x.toLowerCase()];
+  let m;
+  // 14 novembre [2026] al 6 gennaio 2027 · 19 e 20 dicembre 2026 · 4-8 dicembre 2026
+  if ((m = t.match(new RegExp(`(\\d{1,2})(?:°|º)?(?:\\s+(${mesi}))?(?:\\s+(20\\d\\d))?\\s*(?:-|–|al|e|fino al)\\s*(?:\\w+\\s+)?(\\d{1,2})\\s+(${mesi})\\s+(20\\d\\d)`, 'i')))) {
+    const a2 = +m[6], m2 = M(m[5]), m1 = m[2] ? M(m[2]) : m2, a1 = m[3] ? +m[3] : (m1 > m2 ? a2 - 1 : a2);
+    return [`${a1}-${z(m1)}-${z(m[1])}`, `${a2}-${z(m2)}-${z(m[4])}`];
+  }
+  if ((m = t.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d\d)\s*(?:-|–|al|>|→)\s*(\d{1,2})\/(\d{1,2})\/(20\d\d)\b/))) return [`${m[3]}-${z(m[2])}-${z(m[1])}`, `${m[6]}-${z(m[5])}-${z(m[4])}`];
+  if ((m = t.match(new RegExp(`(\\d{1,2})(?:°|º)?\\s+(${mesi})\\s+(20\\d\\d)`, 'i')))) { const d = `${m[3]}-${z(M(m[2]))}-${z(m[1])}`; return [d, d]; }
+  if ((m = t.match(/\b(\d{1,2})\/(\d{1,2})\/(20\d\d)\b/))) { const d = `${m[3]}-${z(m[2])}-${z(m[1])}`; return [d, d]; }
+  return null;
+}
+function dalTesto(html, url, f, nomiComuni, oggi) {
+  const titolo = titoloBello(htmlTesto((html.match(/<h1[^>]*>([\s\S]*?)<\/h1>/i) || [])[1] || ''));
+  if (!titolo || titolo.length < 6) return null;
+  const t = htmlTesto(html), i = t.indexOf(titolo);
+  if (i < 0) return null;
+  const vicino = t.slice(i, i + 1500);
+  const date = dateDalTesto(vicino);
+  if (!date || date[1] < oggi || date[0] > date[1]) return null;
+  const parole = c => new RegExp(`(^|[^a-zà-ù])${c.n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-zà-ù]|$)`, 'i');
+  const percorso = decodeURIComponent(new URL(url).pathname).replace(/[-_/]+/g, ' ');
+  let c = nomiComuni.find(c => parole(c).test(percorso)) || nomiComuni.find(c => parole(c).test(vicino));
+  if (!c && /\b(online|on-line|webinar|fad|livestream|streaming|a distanza)\b/i.test(vicino)) return null;
+  if (!c && f.prov) c = { n: f.comune || NOMI_PROV[f.prov], p: f.prov };
+  if (!c) return null;
+  const host = new URL(url).hostname.replace(/^www\./, '');
+  const pos = Math.max(0, html.indexOf(titolo)), corpo = html.slice(pos, pos + 12000), piede = (html.match(/<footer[\s\S]*$/i) || [])[0] || (html.length > 15000 ? html.slice(-3000) : '');
+  const email = ((corpo.match(/mailto:([^"'?\s>]+)/gi) || []).map(x => x.slice(7).toLowerCase()).find(x => !x.endsWith('@' + host) && !piede.includes(x))) || '';
+  const tel = ((corpo.match(/href=["']tel:([^"']+)["']/gi) || []).map(x => x.replace(/^href=["']tel:|["']$/gi, '').trim()).find(x => !piede.includes(x))) || '';
+  const sito = (corpo.match(/<a[^>]+href=["'](https?:[^"']+)["'][^>]*>[^<]{0,60}(?:organizza|sito ufficiale|sito dell'evento|sito web|maggiori informazioni)[^<]{0,40}</i) || [])[1] || '';
+  const fascia = vicino.match(/\b(\d{1,2}[:.]\d{2})\s*(?:-|–|alle)\s*(\d{1,2}[:.]\d{2})\b/);
+  const ore = fascia ? [0, `${fascia[1]} – ${fascia[2]}`] : vicino.match(/(?:ore|dalle)\s*(\d{1,2}[:.]\d{2})/i);
+  const luogo = (vicino.match(/\b(?:presso|sede|luogo|dove)\s*:?\s*([^\n]{4,90})/i) || [])[1] || '';
+  return { name: titolo.slice(0, 160), from: date[0], to: date[1], prov: c.p, comune: c.n, addr: luogo && !/online|webinar/i.test(luogo) ? `${luogo}, ${c.n}` : '',
+    time: ore ? (fascia ? ore[1] : `dalle ${ore[1].replace('.', ':')}`) : '', site: sito || url, fonteUrl: url, descr: vicino.slice(0, 300),
+    lungo: (Date.parse(date[1]) - Date.parse(date[0])) / 864e5 > 60 || undefined,
+    org: { n: f.organizzatore || '', web: sito, phone: tel, email, fb: '' } };
+}
+
+function eventiSchema(html, url, provDefault) {
+  const out = [];
+  const visita = o => {
+    if (!o || typeof o !== 'object') return;
+    if (Array.isArray(o)) return o.forEach(visita);
+    const ty = [].concat(o['@type'] || []).join(' ');
+    if (/Event|Festival/.test(ty) && o.startDate) {
+      const g = s => (String(s || '').match(/\d{4}-\d{2}-\d{2}/) || [''])[0];
+      const loc = [].concat(o.location || [])[0] || {}, a = typeof loc.address === 'object' ? loc.address : {};
+      const cap = String(a.postalCode || '').trim(), comune = (typeof a.addressLocality === 'string' ? a.addressLocality : '') || '';
+      const online = /Virtual/i.test([].concat(loc['@type'] || []).join(' ')) || /Online/i.test(String(o.eventAttendanceMode || '')) && !/Mixed/i.test(String(o.eventAttendanceMode || ''));
+      const capToscana = cap && { 50: 'FI', 56: 'PI', 57: 'LI', 55: 'LU', 51: 'PT', 59: 'PO', 52: 'AR', 53: 'SI', 58: 'GR', 54: 'MS' }[cap.slice(0, 2)];
+      if (online || (/^\d{5}$/.test(cap) && !capToscana)) { if (o['@graph']) visita(o['@graph']); return; } // online o fuori Toscana
+      const prov = capToscana || provDefault;
+      const org = [].concat(o.organizer || [])[0] || {};
+      if (prov && g(o.startDate)) out.push({
+        name: titoloBello(typeof o.name === 'string' ? o.name : ''), from: g(o.startDate), to: g(o.endDate) || g(o.startDate), prov, comune: comune || NOMI_PROV[prov],
+        addr: [typeof loc.name === 'string' ? loc.name : '', typeof loc.address === 'string' ? loc.address : a.streetAddress || ''].filter(Boolean).join(', '),
+        time: (String(o.startDate).match(/T(\d{2}:\d{2})/) || [])[1] ? `dalle ${String(o.startDate).match(/T(\d{2}:\d{2})/)[1]}` : '',
+        site: typeof o.url === 'string' ? o.url : url,
+        org: { n: typeof org.name === 'string' ? org.name : '', web: typeof org.url === 'string' ? org.url : '', phone: typeof org.telephone === 'string' ? org.telephone : '', email: typeof org.email === 'string' ? org.email.replace(/^mailto:/, '') : '' },
+        descr: typeof o.description === 'string' ? o.description.slice(0, 300) : '',
+      });
+    }
+    if (o['@graph']) visita(o['@graph']);
+    if (o.itemListElement) visita([].concat(o.itemListElement).map(x => x.item || x));
+    if (o.subEvent) visita(o.subEvent);
+  };
+  for (const m of html.matchAll(/<script[^>]+application\/ld\+json[^>]*>([\s\S]*?)<\/script>/gi)) { try { visita(JSON.parse(m[1])); } catch {} }
+  return out.filter(e => e.name);
 }
 
 // ─── Programma principale ───
@@ -319,15 +805,19 @@ async function principale() {
       }
     }
     if (!dati) { mancanti++; continue; }
+    dati.p = dati.p.filter(r => r[4].name || r[4].brand || r[4].operator);
     tutteLeProvince.push(dati);
-    await writeFile(`data/${sigla}.json`, JSON.stringify(dati));
     indice.province[sigla] = { u: dati.u, luoghi: dati.p.length };
     for (const [c, n] of dati.c) tuttiComuni.push({ n, c, p: sigla });
     await attesa(5_000); // rispetto per i server gratuiti
   }
 
+  await completaIndirizzi(tutteLeProvince);   // ogni luogo con via, civico, CAP e città
+  await contattiDelleCatene(tutteLeProvince); // supermercati, farmacie di catena ecc.: sito ufficiale del marchio
+  await aggiornaContatti(tutteLeProvince);    // contatti letti dai siti ufficiali
+  for (const d of tutteLeProvince) await writeFile(`data/${d.s}.json`, JSON.stringify(d));
   await aggiornaEventi(tuttiComuni);
-  await aggiornaContatti(tutteLeProvince);
+  await aggiornaMercati();
 
   tuttiComuni.sort((a, b) => a.n.localeCompare(b.n, 'it'));
   await writeFile('data/comuni.json', JSON.stringify({ u: indice.u, d: tuttiComuni }));

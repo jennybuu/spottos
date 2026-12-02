@@ -1,0 +1,164 @@
+[
+ {
+  "nome": "Destination Florence (Comune di Firenze, anche La Fierucola)",
+  "tipo": "destinationflorence"
+ },
+ {
+  "nome": "InfoCongressi – congressi medici in Toscana",
+  "url": "https://www.infocongressi.com/localita/toscana",
+  "pagina": "https://www.infocongressi.com/localita/toscana?page={n}",
+  "pagine": 6,
+  "filtro": "/congressi-medici-20\\d\\d/",
+  "lettura": "pagina",
+  "max": 90
+ },
+ {
+  "nome": "Ordine dei Medici di Firenze – eventi",
+  "url": "https://www.ordine-medici-firenze.it/formazione/eventi/segnalati-da-altri-enti-2",
+  "elenchi": [
+   "https://www.ordine-medici-firenze.it/formazione/eventi/promossi-dall-ordine"
+  ],
+  "filtro": "/formazione/eventi/(segnalati-da-altri-enti-2|promossi-dall-ordine)/\\d+",
+  "lettura": "pagina",
+  "max": 30
+ },
+ {
+  "nome": "Fuoriporta – sagre e feste in Toscana",
+  "url": "https://fuoriporta.app/sagre-toscana",
+  "elenchi": [
+   "https://fuoriporta.app/sagre-toscana/natale",
+   "https://fuoriporta.app/sagre-toscana/questo-weekend"
+  ],
+  "filtro": "/feste/[a-z0-9-]+$",
+  "lettura": "pagina",
+  "max": 90
+ },
+ {
+  "nome": "Società Toscana di Orticultura – mostre mercato di piante e fiori",
+  "url": "https://societatoscanaorticultura.it/",
+  "filtro": "mostra|mercato|botanica|flower|fiori",
+  "lettura": "pagina",
+  "prov": "FI",
+  "comune": "Firenze",
+  "organizzatore": "Società Toscana di Orticultura",
+  "max": 15
+ },
+ {
+  "nome": "Manifattura Tabacchi Firenze",
+  "url": "https://www.manifatturatabacchi.com/",
+  "lettura": "pagina",
+  "prov": "FI",
+  "comune": "Firenze",
+  "max": 30
+ },
+ {
+  "nome": "Regione Toscana – eventi del servizio sanitario",
+  "url": "https://www.regione.toscana.it/it/sst/eventi",
+  "lettura": "pagina",
+  "max": 30
+ },
+ {
+  "nome": "Firenze Fiera – Fortezza da Basso e Palazzo dei Congressi",
+  "url": "https://www.firenzefiera.it/",
+  "lettura": "pagina",
+  "prov": "FI",
+  "comune": "Firenze",
+  "organizzatore": "Firenze Fiera",
+  "filtro": "event|calendario|congress|fier",
+  "max": 40
+ },
+ {
+  "nome": "Arezzo Fiere e Congressi",
+  "url": "https://arezzofiere.it/eventi/",
+  "lettura": "pagina",
+  "prov": "AR",
+  "comune": "Arezzo",
+  "organizzatore": "Arezzo Fiere e Congressi",
+  "max": 30
+ },
+ {
+  "nome": "Polo Fiere Lucca",
+  "url": "https://www.polofiere.it/",
+  "lettura": "pagina",
+  "prov": "LU",
+  "comune": "Lucca",
+  "organizzatore": "Polo Fiere Lucca",
+  "max": 30
+ },
+ {
+  "nome": "CarraraFiere",
+  "url": "https://www.carrarafiere.it/",
+  "lettura": "pagina",
+  "prov": "MS",
+  "comune": "Carrara",
+  "organizzatore": "CarraraFiere",
+  "max": 30
+ },
+ {
+  "nome": "Terre di Pisa – eventi",
+  "url": "https://www.terredipisa.it/eventi/",
+  "filtro": "/events/[a-z0-9-]+/?$",
+  "lettura": "pagina",
+  "max": 60
+ },
+ {
+  "nome": "Eventbrite – Firenze",
+  "url": "https://www.eventbrite.it/d/italy--firenze/events/",
+  "filtro": "/e/[a-z0-9-]+-\\d+",
+  "max": 25
+ },
+ {
+  "nome": "Eventbrite – Prato",
+  "url": "https://www.eventbrite.it/d/italy--prato/events/",
+  "filtro": "/e/[a-z0-9-]+-\\d+",
+  "max": 25
+ },
+ {
+  "nome": "Eventbrite – Pistoia",
+  "url": "https://www.eventbrite.it/d/italy--pistoia/events/",
+  "filtro": "/e/[a-z0-9-]+-\\d+",
+  "max": 25
+ },
+ {
+  "nome": "Eventbrite – Pisa",
+  "url": "https://www.eventbrite.it/d/italy--pisa/events/",
+  "filtro": "/e/[a-z0-9-]+-\\d+",
+  "max": 25
+ },
+ {
+  "nome": "Eventbrite – Livorno",
+  "url": "https://www.eventbrite.it/d/italy--livorno/events/",
+  "filtro": "/e/[a-z0-9-]+-\\d+",
+  "max": 25
+ },
+ {
+  "nome": "Eventbrite – Lucca",
+  "url": "https://www.eventbrite.it/d/italy--lucca/events/",
+  "filtro": "/e/[a-z0-9-]+-\\d+",
+  "max": 25
+ },
+ {
+  "nome": "Eventbrite – Massa",
+  "url": "https://www.eventbrite.it/d/italy--massa/events/",
+  "filtro": "/e/[a-z0-9-]+-\\d+",
+  "max": 25
+ },
+ {
+  "nome": "Eventbrite – Arezzo",
+  "url": "https://www.eventbrite.it/d/italy--arezzo/events/",
+  "filtro": "/e/[a-z0-9-]+-\\d+",
+  "max": 25
+ },
+ {
+  "nome": "Eventbrite – Siena",
+  "url": "https://www.eventbrite.it/d/italy--siena/events/",
+  "filtro": "/e/[a-z0-9-]+-\\d+",
+  "max": 25
+ },
+ {
+  "nome": "Eventbrite – Grosseto",
+  "url": "https://www.eventbrite.it/d/italy--grosseto/events/",
+  "filtro": "/e/[a-z0-9-]+-\\d+",
+  "max": 25
+ }
+]

@@ -1,0 +1,66 @@
+[
+  { "nome": "La Fierucola – Piazza del Carmine", "tipo": "contadino", "prov": "FI", "comune": "Firenze",
+    "indirizzo": "Piazza del Carmine", "giorni": "Ogni 2ª domenica del mese, 9:00 – 19:00", "orari": "Su[2] 09:00-19:00",
+    "organizzatore": "Associazione La Fierucola", "sito": "http://lafierucola.org",
+    "fonte": "https://www.destinationflorence.com/it/eventi/la-fierucola", "fonteNome": "Destination Florence (Comune di Firenze)" },
+
+  { "nome": "La Fierucola – Piazza Santo Spirito", "tipo": "contadino", "prov": "FI", "comune": "Firenze",
+    "indirizzo": "Piazza Santo Spirito", "giorni": "Ogni 3ª domenica del mese, 9:00 – 19:00", "orari": "Su[3] 09:00-19:00",
+    "organizzatore": "Associazione La Fierucola", "sito": "http://lafierucola.org",
+    "fonte": "https://www.destinationflorence.com/it/eventi/la-fierucola", "fonteNome": "Destination Florence (Comune di Firenze)" },
+
+  { "nome": "Mercato Campagna Amica Firenze – Cascine", "tipo": "contadino", "prov": "FI", "comune": "Firenze",
+    "indirizzo": "Piazzale delle Cascine", "giorni": "Ogni sabato, 8:00 – 12:30", "orari": "Sa 08:00-12:30",
+    "organizzatore": "Coldiretti – Campagna Amica", "sito": "https://www.campagnamica.it",
+    "fonte": "https://www.visittuscany.com/it/idee/mercati-contadini-toscana/", "fonteNome": "Visit Tuscany" },
+
+  { "nome": "La Spesa in Campagna – Aulla", "tipo": "contadino", "prov": "MS", "comune": "Aulla",
+    "indirizzo": "Piazza Cavour", "giorni": "Ogni giovedì, 8:00 – 13:00", "orari": "Th 08:00-13:00",
+    "organizzatore": "La Spesa in Campagna",
+    "fonte": "https://www.regione.toscana.it/documents/32545707/32550726/laspesaincampagna_mercati_volantino.pdf/441ab231-9ded-b1de-009e-ff01177051f5", "fonteNome": "Regione Toscana – volantino La Spesa in Campagna" },
+
+  { "nome": "La Spesa in Campagna – Pontremoli", "tipo": "contadino", "prov": "MS", "comune": "Pontremoli",
+    "indirizzo": "Via Garibaldi", "giorni": "Ogni mercoledì e sabato, 8:00 – 13:00", "orari": "We,Sa 08:00-13:00",
+    "organizzatore": "La Spesa in Campagna",
+    "fonte": "https://www.regione.toscana.it/documents/32545707/32550726/laspesaincampagna_mercati_volantino.pdf/441ab231-9ded-b1de-009e-ff01177051f5", "fonteNome": "Regione Toscana – volantino La Spesa in Campagna" },
+
+  { "nome": "La Spesa in Campagna – Villafranca in Lunigiana", "tipo": "contadino", "prov": "MS", "comune": "Villafranca in Lunigiana",
+    "indirizzo": "Piazza del Comune", "giorni": "Ogni venerdì, 8:00 – 13:00", "orari": "Fr 08:00-13:00",
+    "organizzatore": "La Spesa in Campagna",
+    "fonte": "https://www.regione.toscana.it/documents/32545707/32550726/laspesaincampagna_mercati_volantino.pdf/441ab231-9ded-b1de-009e-ff01177051f5", "fonteNome": "Regione Toscana – volantino La Spesa in Campagna" },
+
+  { "nome": "Mercato delle Cascine", "tipo": "rionale", "prov": "FI", "comune": "Firenze",
+    "indirizzo": "Piazzale delle Cascine, 50144", "giorni": "Ogni martedì, 8:00 – 14:00", "orari": "Tu 08:00-14:00",
+    "organizzatore": "Comune di Firenze", "sito": "https://www.comune.fi.it", "lat": 43.7810, "lon": 11.2290,
+    "fonte": "https://www.eatingeurope.com/blog/florence-food-market", "fonteNome": "Eating Europe" },
+
+  { "nome": "Mercato di Sant'Ambrogio", "tipo": "rionale", "prov": "FI", "comune": "Firenze",
+    "indirizzo": "Piazza Lorenzo Ghiberti, 50122", "giorni": "Dal lunedì al sabato, 7:00 – 14:00", "orari": "Mo-Sa 07:00-14:00",
+    "organizzatore": "Comune di Firenze", "sito": "https://www.comune.fi.it", "lat": 43.7696, "lon": 11.2663,
+    "fonte": "https://www.eatingeurope.com/blog/food-markets-in-florence/", "fonteNome": "Eating Europe" },
+
+  { "nome": "Mercato Centrale Firenze (San Lorenzo)", "tipo": "rionale", "prov": "FI", "comune": "Firenze",
+    "indirizzo": "Piazza del Mercato Centrale, Via dell'Ariento, 50123", "giorni": "Dom–gio 9:00 – 23:00 · ven e sab 9:00 – 24:00", "orari": "Mo-Th,Su 09:00-23:00; Fr,Sa 09:00-24:00",
+    "organizzatore": "Mercato Centrale", "sito": "https://www.mercatocentrale.com/firenze/", "telefono": "+39 055 2399798",
+    "fonte": "https://italia.it/en/tuscany/florence/mercato-centrale-florence", "fonteNome": "Italia.it" },
+
+  { "nome": "Mercato Antiquario di Lucca", "tipo": "rionale", "prov": "LU", "comune": "Lucca",
+    "indirizzo": "Piazza San Martino, 55100", "giorni": "3ª domenica del mese e sabato precedente (verificare sul sito)", "orari": "Su[3]",
+    "organizzatore": "Comune di Lucca", "sito": "https://www.comune.lucca.it", "lat": 43.8406, "lon": 10.5057 },
+
+  { "nome": "Mercato settimanale di Prato", "tipo": "rionale", "prov": "PO", "comune": "Prato",
+    "indirizzo": "Piazza del Mercato Nuovo, 59100", "giorni": "Ogni lunedì mattina (orari sul sito del Comune)", "orari": "Mo",
+    "organizzatore": "Comune di Prato", "sito": "https://www.comune.prato.it", "lat": 43.8712, "lon": 11.0918 },
+
+  { "nome": "Mercato settimanale di Siena", "tipo": "rionale", "prov": "SI", "comune": "Siena",
+    "indirizzo": "Viale Cesare Maccari, La Lizza, 53100", "giorni": "Ogni mercoledì mattina (orari sul sito del Comune)", "orari": "We",
+    "organizzatore": "Comune di Siena", "sito": "https://www.comune.siena.it", "lat": 43.3230, "lon": 11.3260 },
+
+  { "nome": "Mercato di Piazza delle Vettovaglie", "tipo": "rionale", "prov": "PI", "comune": "Pisa",
+    "indirizzo": "Piazza delle Vettovaglie, 56127", "giorni": "Dal lunedì al sabato, mattina (orari sul sito del Comune)", "orari": "Mo-Sa",
+    "organizzatore": "Comune di Pisa", "sito": "https://www.comune.pisa.it", "lat": 43.7185, "lon": 10.4022 },
+
+  { "nome": "Mercato Centrale di Livorno", "tipo": "rionale", "prov": "LI", "comune": "Livorno",
+    "indirizzo": "Via Buontalenti, 57126", "giorni": "Dal lunedì al sabato, mattina (orari sul sito del Comune)", "orari": "Mo-Sa",
+    "organizzatore": "Comune di Livorno", "sito": "https://www.comune.livorno.it", "lat": 43.5530, "lon": 10.3140 }
+]
