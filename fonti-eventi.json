@@ -374,5 +374,63 @@
   "comune": "Arezzo",
   "organizzatore": "",
   "max": 30
+ },
+ {
+  "nome": "AEFI – calendario fiere in Toscana (Firenze, Fortezza da Basso, Arezzo, Carrara, Lucca)",
+  "url": "https://www.aefi.it/it/calendario/?fair_name=&expo_center_uuid=&promoter_uuid=&fair_type=&municipality=Firenze&fair_year=2026&month=&sector=",
+  "elenchi": [
+   "https://www.aefi.it/it/calendario/?fair_name=&expo_center_uuid=&promoter_uuid=&fair_type=&municipality=Firenze%2FFortezza+da+Basso&fair_year=2026&month=&sector=",
+   "https://www.aefi.it/it/calendario/?fair_name=&expo_center_uuid=&promoter_uuid=&fair_type=&municipality=Arezzo&fair_year=2026&month=&sector=",
+   "https://www.aefi.it/it/calendario/?fair_name=&expo_center_uuid=&promoter_uuid=&fair_type=&municipality=Carrara&fair_year=2026&month=&sector=",
+   "https://www.aefi.it/it/calendario/?fair_name=&expo_center_uuid=&promoter_uuid=&fair_type=&municipality=Lucca&fair_year=2026&month=&sector=",
+   "https://www.aefi.it/it/calendario/?fair_name=&expo_center_uuid=&promoter_uuid=&fair_type=&municipality=Firenze&fair_year=2027&month=&sector=",
+   "https://www.aefi.it/it/calendario/?fair_name=&expo_center_uuid=&promoter_uuid=&fair_type=&municipality=Firenze%2FFortezza+da+Basso&fair_year=2027&month=&sector=",
+   "https://www.aefi.it/it/calendario/?fair_name=&expo_center_uuid=&promoter_uuid=&fair_type=&municipality=Arezzo&fair_year=2027&month=&sector=",
+   "https://www.aefi.it/it/calendario/?fair_name=&expo_center_uuid=&promoter_uuid=&fair_type=&municipality=Carrara&fair_year=2027&month=&sector=",
+   "https://www.aefi.it/it/calendario/?fair_name=&expo_center_uuid=&promoter_uuid=&fair_type=&municipality=Lucca&fair_year=2027&month=&sector="
+  ],
+  "filtro": "aefi\\.it/it/(?:fiere|fiera|calendario)/[a-z0-9-]{4,}",
+  "lettura": "pagina",
+  "max": 60
+ },
+ {
+  "nome": "Stazione Leopolda Pisa – calendario",
+  "url": "https://stazioneleopolda.it/calendario-eventi/",
+  "elenchi": [
+   "https://stazioneleopolda.it/"
+  ],
+  "filtro": "stazioneleopolda\\.it/(?:eventi?|evento|calendario-eventi)/[a-z0-9-]+",
+  "lettura": "pagina",
+  "prov": "PI",
+  "comune": "Pisa",
+  "max": 40
+ },
+ {
+  "nome": "Vinipendenti – Festa dei vini naturali",
+  "url": "https://vinipendenti.it/",
+  "singola": true,
+  "lettura": "pagina",
+  "prov": "PI",
+  "comune": "Pisa",
+  "organizzatore": "Vinipendenti",
+  "max": 0
+ },
+ {
+  "nome": "OrtoMed SIOM – congresso",
+  "url": "https://www.ortomed-siom.com/",
+  "filtro": "congress",
+  "lettura": "pagina",
+  "max": 8
+ },
+ {
+  "nome": "DICE – concerti e serate (date in Toscana)",
+  "url": "https://dice.fm/?lng=it",
+  "elenchi": [
+   "https://dice.fm/browse/firenze",
+   "https://dice.fm/browse/florence"
+  ],
+  "filtro": "dice\\.fm/event/",
+  "lettura": "pagina",
+  "max": 40
  }
 ]

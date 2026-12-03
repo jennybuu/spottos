@@ -27,13 +27,7 @@ header{position:sticky;top:0;z-index:1500;background:#fff;color:var(--ink);borde
 #goEv{height:44px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:600 15px Poppins,system-ui,sans-serif;padding:0 16px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px}
 #goEv svg{width:18px;height:18px}#goEv.back{background:#111}
 .evhead{margin:12px 12px 0;font:600 20px Poppins,system-ui,sans-serif;display:flex;align-items:center;gap:8px}.evhead small{font:400 13px Poppins,system-ui,sans-serif;color:var(--mute)}
-body:not(.ev) #evStatus,body:not(.ev) .evhead,body:not(.ev) #newbar,body:not(.ev) #addEv{display:none!important}
-#pop{display:none!important}
-#addEv{margin:8px 12px 0;font-size:14px}#addEv summary{cursor:pointer;font-weight:600;color:var(--acc);list-style:none}#addEv summary::-webkit-details-marker{display:none}
-#evForm{display:grid;gap:8px;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
-#evForm label{display:grid;gap:3px;font-size:13px;color:var(--mute)}#evForm .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
-#evForm input,#evForm select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:15px Poppins,system-ui,sans-serif;background:#fff;color:var(--ink);min-width:0}
-#newbar{margin:8px 12px 0;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute)}
+body:not(.ev) #evStatus,body:not(.ev) .evhead,body:not(.ev) #newbar,body:not(.ev) #newbar{margin:8px 12px 0;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute)}
 #newbar .dot{width:8px;height:8px;border-radius:50%;background:var(--acc)}
 .lnk{border:0;background:none;padding:2px 0;font:500 13px Poppins,system-ui,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer}
 header h1{margin:0;font-size:26px;line-height:1;font-weight:600;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}header h1 img{width:38px;height:38px}header h1 b{font-weight:800;color:var(--acc)}
@@ -213,19 +207,6 @@ select,input[type=date],input[type=search]{height:44px;border-radius:10px;border
     </div>
     <div class="evhead">Radar eventi <small id="nEv"></small></div>
     <div id="newbar" style="display:none"></div>
-    <details id="addEv"><summary>+ Aggiungi un evento trovato sui social</summary>
-      <form id="evForm" autocomplete="off">
-        <p class="note">Per gli eventi visti su Instagram, Facebook o altrove. Restano salvati in questo browser.</p>
-        <label>Nome dell'evento *<input name="name" required maxlength="140"></label>
-        <label>Tipo<select name="kind"></select></label>
-        <div class="two"><label>Dal *<input type="date" name="from" required></label><label>Al<input type="date" name="to"></label></div>
-        <label>Comune *<input name="comune" list="comuni-dl" required placeholder="Cerca un comune"></label>
-        <label>Luogo o indirizzo<input name="addr" maxlength="140" placeholder="es. Piazza Santa Croce"></label>
-        <label>Link del post o dell'evento<input name="link" type="url" placeholder="https://www.instagram.com/…"></label>
-        <div class="two"><label>Telefono organizzatore<input name="phone" type="tel"></label><label>Email organizzatore<input name="email" type="email"></label></div>
-        <button class="btn pri" type="submit">Salva evento</button> <span class="note" id="evFormMsg"></span>
-      </form>
-    </details>
     <div class="box">
       <h2 id="catTitle">Categorie</h2>
       <div id="cats"></div>
@@ -283,6 +264,7 @@ const CATS = {
   GDO:{label:'GDO & Retail',c:'#111111',i:I.cart},
   SAN:{label:'Sanità & Benessere',c:'#5c5c5c',i:I.cross},
   SPORT:{label:'Sport',c:'#8a8a8a',i:I.dumb},
+  SEDI:{label:'Centri congressi e fiere',c:'#3a3a3a',i:I.cal},
   MERC:{label:'Mercati fissi',c:'#8f0f14',i:I.stall},
   EVT:{label:'Eventi',c:'#d7141a',i:I.cal}
 };
@@ -290,6 +272,7 @@ const SUBS = {
   GDO:[['supermarket','Supermercati GDO'],['mall','Centri commerciali'],['department_store','Gallerie / grandi magazzini']],
   SAN:[['pharmacy','Farmacie'],['hospital','Ospedali'],['clinic','Centri medici e cliniche']],
   SPORT:[['fitness','Palestre e fitness'],['climbing','Arrampicata'],['sports_centre','Centri sportivi']],
+  SEDI:[['sede_congressi','Centri congressi e sale convegni'],['sede_fiere','Quartieri fieristici']],
   MERC:[['mercato_rionale','Mercati rionali, coperti e settimanali'],['mercato_contadino','Mercati contadini e a km 0']],
   EVT:[['natale','Mercatini e fiere di Natale'],['fiera','Fiere'],['convegno','Convegni / congressi'],['mercato','Mercatini (eventi)'],['vino','Vino e degustazioni'],['piante','Piante e florovivaismo'],['spettacolo','Spettacoli e concerti'],['evento','Altri eventi']]
 };
@@ -300,7 +283,7 @@ const OQL = { // sottocategoria → query OpenStreetMap
   pharmacy:'nwr["amenity"="pharmacy"](area.s);', hospital:'nwr["amenity"="hospital"](area.s);',
   clinic:'nwr["amenity"="clinic"](area.s);nwr["healthcare"~"^(clinic|centre)$"](area.s);',
   fitness:'nwr["leisure"="fitness_centre"](area.s);', climbing:'nwr["sport"="climbing"](area.s);', sports_centre:'nwr["leisure"="sports_centre"](area.s);',
-  mercato_rionale:'nwr["amenity"="marketplace"](area.s);', mercato_contadino:'nwr["amenity"="marketplace"](area.s);', convegno:'nwr["amenity"="conference_centre"](area.s);', fiera:'nwr["amenity"="exhibition_centre"](area.s);'
+  mercato_rionale:'nwr["amenity"="marketplace"](area.s);', mercato_contadino:'nwr["amenity"="marketplace"](area.s);', sede_congressi:'nwr["amenity"="conference_centre"](area.s);', sede_fiere:'nwr["amenity"="exhibition_centre"](area.s);'
 };
 const PROV = [
   ['FI','Firenze',43.7696,11.2558,'048'],['PI','Pisa',43.7228,10.4017,'050'],['LI','Livorno',43.5485,10.3106,'049'],['LU','Lucca',43.8429,10.5027,'046'],['PT','Pistoia',43.9335,10.9174,'047'],
@@ -336,14 +319,14 @@ const EVENTS = [
   {name:'Wine&Siena',kind:'vino',prov:'SI',comune:'Siena',addr:'Centro storico, 53100 Siena',lat:43.3186,lon:11.3316,rule:{k:'annual',m:[0,1]},when:'Gennaio – febbraio',time:'Vedi sito',site:'https://www.wineandsiena.com',org:{n:'Wine&Siena (organizzatori sul sito)',web:'https://www.wineandsiena.com'},aff:2},
   {name:'Murabilia – Mostra mercato del giardinaggio',kind:'piante',prov:'LU',comune:'Lucca',addr:'Mura urbane, 55100 Lucca',lat:43.8436,lon:10.5050,rule:{k:'annual',m:[8]},when:'Settembre',time:'Vedi sito',site:'https://www.murabilia.com',org:{n:'Murabilia (organizzatori sul sito)',web:'https://www.murabilia.com'},aff:3},
   {name:'Mostra Mercato del Tartufo Bianco',kind:'fiera',prov:'PI',comune:'San Miniato',addr:'Centro storico, 56028 San Miniato (PI)',lat:43.6797,lon:10.8505,rule:{k:'annual',m:[10]},when:'Weekend di novembre',time:'Vedi sito',site:'https://www.comune.san-miniato.pi.it',org:{n:'Comune di San Miniato',web:'https://www.comune.san-miniato.pi.it'},aff:4},
-  {name:'Tirreno C.T. – CarraraFiere',kind:'convegno',prov:'MS',comune:'Carrara',addr:'CarraraFiere, Viale Galileo Galilei 133, 54033 Marina di Carrara',lat:44.0420,lon:10.0470,rule:{k:'annual',m:[1,2]},when:'Febbraio – marzo',time:'Vedi sito',site:'https://www.carrarafiere.it',org:{n:'CarraraFiere',web:'https://www.carrarafiere.it'},aff:2,note:'Fiera professionale Ho.Re.Ca.'},
-  {name:'Pistoia Blues Festival',kind:'fiera',prov:'PT',comune:'Pistoia',addr:'Piazza del Duomo, 51100 Pistoia',lat:43.9331,lon:10.9173,rule:{k:'annual',m:[6]},when:'Luglio',time:'Serate (vedi programma)',site:'https://www.pistoiablues.com',org:{n:'Pistoia Blues (organizzatori sul sito)',web:'https://www.pistoiablues.com'},aff:4}
+  {name:'Tirreno C.T. – CarraraFiere',kind:'fiera',prov:'MS',comune:'Carrara',addr:'CarraraFiere, Viale Galileo Galilei 133, 54033 Marina di Carrara',lat:44.0420,lon:10.0470,rule:{k:'annual',m:[1,2]},when:'Febbraio – marzo',time:'Vedi sito',site:'https://www.carrarafiere.it',org:{n:'CarraraFiere',web:'https://www.carrarafiere.it'},aff:2,note:'Fiera professionale Ho.Re.Ca.'},
+  {name:'Pistoia Blues Festival',kind:'spettacolo',prov:'PT',comune:'Pistoia',addr:'Piazza del Duomo, 51100 Pistoia',lat:43.9331,lon:10.9173,rule:{k:'annual',m:[6]},when:'Luglio',time:'Serate (vedi programma)',site:'https://www.pistoiablues.com',org:{n:'Pistoia Blues (organizzatori sul sito)',web:'https://www.pistoiablues.com'},aff:4}
 ].map((e,i)=>({...e,id:'evt-'+i,src:'evt',cat:'EVT'}));
 
 /* ---------------- stato ---------------- */
 const pad=n=>String(n).padStart(2,'0');
 const td=new Date(), todayISO=`${td.getFullYear()}-${pad(td.getMonth()+1)}-${pad(td.getDate())}`;
-const S={archEvents:[],tok:0,retries:0,cacheUsed:'',prov:'FI',comune:'',comuneName:'',dmode:'day',date:todayISO,subs:new Set(['supermarket','mall','department_store','hospital','natale','fiera','spettacolo','evento','mercato','convegno','vino','piante','mercato_rionale','mercato_contadino']),q:'',markets:[],onlyOpen:false,minAff:0,crmf:'',sort:'dist',origin:null,places:[],live:null,limit:40,routes:{},osrmDown:false,extraEvents:[],tilesOk:true};
+const S={archEvents:[],tok:0,retries:0,cacheUsed:'',prov:'FI',comune:'',comuneName:'',dmode:'day',date:todayISO,subs:new Set(['supermarket','mall','department_store','hospital','natale','fiera','spettacolo','evento','mercato','convegno','vino','piante','mercato_rionale','mercato_contadino','sede_congressi','sede_fiere']),q:'',markets:[],onlyOpen:false,minAff:0,crmf:'',sort:'dist',origin:null,places:[],live:null,limit:40,routes:{},osrmDown:false,extraEvents:[],tilesOk:true};
 const store={get(k,d){try{return JSON.parse(localStorage.getItem(k))??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 let CRM=store.get('f2f-crm',{});
 const $=id=>document.getElementById(id);
@@ -432,7 +415,10 @@ function pickComune(v){
   if(c.p!==S.prov)setProv(c.p,true);else reload();
 }
 const CONTADINO=/contadin|campagna amica|agricolt|produttor|km ?0|chilometro zero|filiera corta|biologic|fierucol|mercatale|spesa in campagna|farmer|mercato della terra|contadino/i;
+const CHIESA=/\b(chiesa|parrocchi|pieve|basilica|cappella|oratorio|santuario|duomo|cattedrale|convento|monastero|abbazia|badia|propositura|canonica|seminario|diocesi)\b/i;
 function kindOf(t){
+  if(t.amenity==='place_of_worship'||t.religion||/^(church|chapel|cathedral|monastery|religious)$/.test(t.building||'')||CHIESA.test(t.name||''))return null; // niente chiese
+  if(t.amenity==='conference_centre'&&(t.shop||t.tourism==='hotel'||/\b(coop|conad|esselunga|carrefour|pam|lidl|eurospin|supermerc|ipermerc|hotel|albergo|ristorante)\b/i.test(`${t.name||''} ${t.operator||''}`)))return null;
   if(t.shop==='supermarket')return'supermarket';if(t.shop==='mall')return'mall';if(t.shop==='department_store')return'department_store';
   if(t.amenity==='pharmacy')return'pharmacy';if(t.amenity==='hospital')return'hospital';
   if(t.amenity==='clinic'||t.healthcare==='clinic'||t.healthcare==='centre')return'clinic';
@@ -442,13 +428,13 @@ function kindOf(t){
     const palestra=t.leisure==='sports_centre'||t.leisure==='fitness_centre'||t.indoor==='yes'||!!t.building||/palestra|gym|boulder|climbing|arrampic|verticale|bloc/i.test(n)||t.website||t.phone||t['contact:phone'];
     return !falesia&&palestra?'climbing':null;
   }if(t.leisure==='fitness_centre')return'fitness';if(t.leisure==='sports_centre')return'sports_centre';
-  if(t.amenity==='marketplace')return CONTADINO.test([t.name,t.description,t.operator,t.marketplace,t['mercato:tipo']].join(' '))?'mercato_contadino':'mercato_rionale';if(t.amenity==='conference_centre')return'convegno';if(t.amenity==='exhibition_centre')return'fiera';
+  if(t.amenity==='marketplace')return CONTADINO.test([t.name,t.description,t.operator,t.marketplace,t['mercato:tipo']].join(' '))?'mercato_contadino':'mercato_rionale';if(t.amenity==='conference_centre')return'sede_congressi';if(t.amenity==='exhibition_centre')return'sede_fiere';
   return null;
 }
 const BIG=/iper|esselunga|carrefour|superstore|panorama|famila|pam\b|spazio conad|coop/i;
 function affOf(k,t){
   const n=(t.name||'')+' '+(t.brand||'');
-  return {mall:4,hospital:4,fiera:4,department_store:3,supermarket:/iper|superstore|panorama/i.test(n)?4:BIG.test(n)?3:2,mercato_rionale:3,mercato_contadino:3,convegno:3,fitness:3,sports_centre:3,pharmacy:2,clinic:2,climbing:2}[k]??2;
+  return {mall:4,hospital:4,fiera:4,department_store:3,supermarket:/iper|superstore|panorama/i.test(n)?4:BIG.test(n)?3:2,mercato_rionale:3,mercato_contadino:3,sede_congressi:3,sede_fiere:4,fitness:3,sports_centre:3,pharmacy:2,clinic:2,climbing:2}[k]??2;
 }
 /* memoria dei risultati per zona e categoria: ricerche già fatte appaiono subito */
 const MEM={};
@@ -486,8 +472,8 @@ function toPlace(id,lat,lon,t){ // converte i tag OpenStreetMap in una scheda (u
         oh:t.opening_hours||'',aff:affOf(k,t),giorni:t.giorni||'',flusso:t.flusso||'',flussoFonte:t['flusso:fonte']||'',fonteUrl:t['fonte:url']||'',fonte:t['fonte:nome']||'',curated:!!t.curato};
 }
 /* ---------------- fonti alternative (server indipendenti, senza chiave) ---------------- */
-const PHRASE={supermarket:'supermercato',mall:'centro commerciale',department_store:'grande magazzino',pharmacy:'farmacia',hospital:'ospedale',clinic:'clinica',fitness:'palestra',climbing:'arrampicata',sports_centre:'centro sportivo',mercato_rionale:'mercato',mercato_contadino:'mercato contadino',convegno:'centro congressi',fiera:'centro esposizioni'};
-const PTAG={supermarket:'shop:supermarket',mall:'shop:mall',department_store:'shop:department_store',pharmacy:'amenity:pharmacy',hospital:'amenity:hospital',clinic:'amenity:clinic',fitness:'leisure:fitness_centre',climbing:'sport:climbing',sports_centre:'leisure:sports_centre',mercato_rionale:'amenity:marketplace',mercato_contadino:'amenity:marketplace',convegno:'amenity:conference_centre',fiera:'amenity:exhibition_centre'};
+const PHRASE={supermarket:'supermercato',mall:'centro commerciale',department_store:'grande magazzino',pharmacy:'farmacia',hospital:'ospedale',clinic:'clinica',fitness:'palestra',climbing:'arrampicata',sports_centre:'centro sportivo',mercato_rionale:'mercato',mercato_contadino:'mercato contadino',sede_congressi:'centro congressi',sede_fiere:'quartiere fieristico',convegno:'centro congressi',fiera:'centro esposizioni'};
+const PTAG={supermarket:'shop:supermarket',mall:'shop:mall',department_store:'shop:department_store',pharmacy:'amenity:pharmacy',hospital:'amenity:hospital',clinic:'amenity:clinic',fitness:'leisure:fitness_centre',climbing:'sport:climbing',sports_centre:'leisure:sports_centre',mercato_rionale:'amenity:marketplace',mercato_contadino:'amenity:marketplace',sede_congressi:'amenity:conference_centre',sede_fiere:'amenity:exhibition_centre',convegno:'amenity:conference_centre',fiera:'amenity:exhibition_centre'};
 function provBox(code){ // riquadro della provincia ricavato dalla cartina
   const c=cells.find(x=>x.s===code),pts=c.d.slice(1,-1).split('L').map(v=>v.split(',').map(Number));
   const lons=pts.map(p=>p[0]/(CL*K)+LON0),lats=pts.map(p=>LAT0-p[1]/K),m=0.08;
@@ -804,7 +790,7 @@ function sameEvent(a,b){
 }
 function dedupe(list){const out=[];for(const e of list)if(!out.some(o=>sameEvent(o,e)))out.push(e);return out}
 function visibleItems(){
-  const evs=dedupe([...mieiEventi(),...EVENTS,...S.archEvents,...S.extraEvents].filter(e=>(S.comuneName?e.comune===S.comuneName||(!e.comune&&e.prov===S.prov):e.prov===S.prov)&&S.subs.has(e.kind)&&evDatesInRange(e).length));
+  const evs=dedupe([...EVENTS,...S.archEvents,...S.extraEvents].filter(e=>(S.comuneName?e.comune===S.comuneName||(!e.comune&&e.prov===S.prov):e.prov===S.prov)&&S.subs.has(e.kind)&&evDatesInRange(e).length));
   return [...S.places,...evs];
 }
 /* ---------------- contatti e indirizzi ---------------- */
@@ -924,7 +910,7 @@ function card(it){
     ${it.note?`<div>${I.info}<span>${esc(it.note)}</span></div>`:''}
   </div>
   ${it.src!=='evt'?`<div class="flux">${it.flusso?`${I.info} Maggior flusso: <b>${esc(it.flusso)}</b>${it.flussoFonte?` <span class="note">· fonte: ${esc(it.flussoFonte)}</span>`:''}<br>`:''}<a href="${esc(gpop(it))}" target="_blank" rel="noopener">Vedi i giorni e gli orari di maggior flusso su Google Maps</a></div>`:''}
-  ${it.mio?`<div class="note" style="margin-top:8px">Aggiunto da te · <button class="lnk" data-delmio="${esc(it.id)}">Elimina</button></div>`:''}
+  ${it.src!=='evt'?`<div class="lst"><button data-nohit="${esc(it.id)}" aria-pressed="${NASCOSTI.has(it.id)}">${NASCOSTI.has(it.id)?'Mi interessa di nuovo':'Non mi interessa'}</button></div>`:''}
   ${it.src==='evt'?`<div class="lst" role="group" aria-label="Lista">${LISTE.map(([k,lab])=>`<button data-ls="${k}" data-k="${esc(listKey(it))}" aria-pressed="${LST[listKey(it)]===k}">${lab}</button>`).join('')}</div>`:''}
   ${L?`<div class="log"><div>📍 Distanza<b>${L.exact?'':'≈ '}${L.km.toFixed(1)} km</b></div><div>🚗 Auto<b>${L.exact?'':'≈ '}${fmtMin(L.car)}</b></div><div>🚌 Mezzi<b>${L.ptExact?'':'≈ '}${fmtMin(L.pt)}</b></div></div>`:''}
 </article>`;
@@ -935,6 +921,8 @@ function render(redrawMap=true){
   const nEv=tutti.filter(i=>i.src==='evt').length,nPl=tutti.length-nEv;
   $('nEv').textContent=`${nEv} nel periodo`;
   let items=tutti.filter(i=>(i.src==='evt')===(S.tab==='eventi'));
+  const nNasc=S.tab==='luoghi'?items.filter(i=>NASCOSTI.has(i.id)).length:0;
+  if(S.tab==='luoghi'&&!S.showHidden)items=items.filter(i=>!NASCOSTI.has(i.id));
   if(S.tab==='eventi'&&S.onlyNew)items=items.filter(i=>isNew(i));
   if(S.tab==='eventi'&&S.lst!=='tutti')items=items.filter(i=>S.lst==='nessuna'?!LST[listKey(i)]:LST[listKey(i)]===S.lst);
   items.forEach(it=>it._d=S.origin?(logistics(it).km):0);
@@ -956,7 +944,8 @@ function render(redrawMap=true){
   lastItems=items;
   const n=items.length;
   $('count').textContent=S.tab==='eventi'?`${n} eventi${S.lst!=='tutti'?' in questa lista':''}`:`${n} luoghi${S.origin?' · dal più vicino':''}`;
-  $('list').innerHTML=n?html+(n>S.limit?`<button class="btn" id="more" style="justify-self:center">Mostra altri (${n-S.limit})</button>`:'')
+  const nascBar=nNasc?`<div class="note" style="justify-self:center;text-align:center">${nNasc} ${nNasc===1?'luogo nascosto':'luoghi nascosti'} perché "non mi interessa" · <button class="lnk" id="tgHidden">${S.showHidden?'Nascondili':'Mostrali'}</button></div>`:'';
+  $('list').innerHTML=n?html+(n>S.limit?`<button class="btn" id="more" style="justify-self:center">Mostra altri (${n-S.limit})</button>`:'')+nascBar
     :`<div class="empty">${S.tab==='eventi'&&S.lst!=='tutti'?'Nessun evento in questa lista per il periodo scelto.':'Nessun risultato con questi filtri.'}</div>`;
   if(redrawMap)drawMarkers(items);
   queueGeo(items.slice(0,S.limit));
@@ -1164,22 +1153,7 @@ $('gps').addEventListener('click',()=>{
 
 /* ---------------- controlli filtri ---------------- */
 const OPEN=new Set();
-let MIEI=store.get('spotosc-miei',[]);
-function mieiEventi(){return MIEI.map(m=>({id:m.id,src:'evt',cat:'EVT',kind:m.kind,prov:m.prov,comune:m.comune,name:m.name,addr:m.addr||'',lat:m.lat,lon:m.lon,
-  rule:{k:'dated',from:m.from,to:m.to||m.from},when:m.to&&m.to!==m.from?`Dal ${fmtIt(m.from)} al ${fmtIt(m.to)}`:fmtIt(m.from),time:'',site:m.link||'',
-  org:{n:'',web:'',phone:m.phone||'',email:m.email||'',fb:/facebook\.com/.test(m.link||'')?m.link:''},fonteUrl:m.link||'',fonte:'Aggiunto da te',mio:true,aff:3}))}
-async function salvaMio(f){
-  const d=Object.fromEntries(new FormData(f));const msg=$('evFormMsg');
-  const c=comMap[String(d.comune).toLowerCase()];
-  if(!c||c==='dup'){msg.textContent='Scegli il comune dall\'elenco (se ce ne sono due uguali, quello con la provincia).';return}
-  if(d.to&&d.to<d.from){msg.textContent='La data di fine è prima di quella di inizio.';return}
-  msg.textContent='Cerco il luogo sulla mappa…';
-  let lat,lon;
-  try{const j=await fetchJSON(`${CONFIG.PHOTON}?q=${encodeURIComponent(`${d.addr?d.addr+', ':''}${c.n}`)}&limit=1&bbox=9.6,42.2,12.4,44.5`,{},8000);const g=j.features?.[0]?.geometry?.coordinates;if(g){lon=g[0];lat=g[1]}}catch(e){}
-  if(lat==null){const pr=PROV.find(p=>p.s===c.p);lat=pr.lat;lon=pr.lon}
-  MIEI.push({id:'mio-'+Date.now(),name:d.name.trim(),kind:d.kind,from:d.from,to:d.to||'',comune:c.n,prov:c.p,addr:d.addr.trim(),link:d.link.trim(),phone:d.phone.trim(),email:d.email.trim(),lat,lon});
-  store.set('spotosc-miei',MIEI);f.reset();msg.textContent='Salvato ✓';$('addEv').open=false;render();
-}
+const NASCOSTI=new Set(store.get('spotosc-nascosti',[]));
 S.tab=location.hash==='#eventi'?'eventi':'luoghi';S.lst='tutti'; // il sito si apre sempre sui luoghi
 const LISTE=[['da','Da contattare'],['contattato','Contattato'],['lavorato','Già lavorato']];
 const LST=store.get('spotosc-liste',{});
@@ -1233,8 +1207,9 @@ $('list').addEventListener('click',e=>{
   if(b){const id=b.dataset.crm,v=b.dataset.v,it=lastItems.find(x=>x.id===id);
     if(CRM[id]?.s===v)delete CRM[id];else CRM[id]={s:v,name:it.name,addr:it.addr||`${it.lat.toFixed(5)}, ${it.lon.toFixed(5)}`,phone:(it.phones||[it.org?.phone]).filter(Boolean).join(' / '),email:(it.emails||[it.org?.email]).filter(Boolean).join(' / '),web:it.src==='evt'?(it.site||''):(it.web||''),cat:SUBLABEL[it.kind],ts:new Date().toISOString()};
     store.set('f2f-crm',CRM);b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',CRM[id]?.s===x.dataset.v));return}
-  const dm=e.target.closest('[data-delmio]');
-  if(dm){if(confirm('Eliminare questo evento aggiunto da te?')){MIEI=MIEI.filter(m=>m.id!==dm.dataset.delmio);store.set('spotosc-miei',MIEI);render()}return}
+  if(e.target.id==='tgHidden'){S.showHidden=!S.showHidden;render();return}
+  const nh=e.target.closest('[data-nohit]');
+  if(nh){const id=nh.dataset.nohit;NASCOSTI.has(id)?NASCOSTI.delete(id):NASCOSTI.add(id);store.set('spotosc-nascosti',[...NASCOSTI]);render();return}
   const l=e.target.closest('[data-ls]');
   if(l){const k=l.dataset.k,v=l.dataset.ls;if(LST[k]===v)delete LST[k];else LST[k]=v;store.set('spotosc-liste',LST);
     l.parentElement.querySelectorAll('[data-ls]').forEach(x=>x.setAttribute('aria-pressed',LST[k]===x.dataset.ls));if(S.lst!=='tutti')render(false);return}
@@ -1263,8 +1238,6 @@ function drawPop(){ // avviso discreto in cima alla pagina eventi (niente finest
   box.innerHTML=`<span class="dot"></span><span>${POP.length===1?'1 nuovo evento':`${POP.length} nuovi eventi`} dall'ultima visita</span>
     <button class="lnk" id="nbShow">${S.onlyNew?'Mostra tutti':'Mostra solo i nuovi'}</button><button class="lnk" id="pall">Segna come visti</button>`;
 }
-$('evForm').querySelector('[name=kind]').innerHTML=SUBS.EVT.map(([k,l])=>`<option value="${k}"${k==='evento'?' selected':''}>${l}</option>`).join('');
-$('evForm').addEventListener('submit',e=>{e.preventDefault();salvaMio(e.target)});
 $('newbar').addEventListener('click',e=>{
   if(e.target.id==='nbShow'){S.onlyNew=!S.onlyNew;S.limit=40;drawPop();render();return}
   if(e.target.id==='pall'){S.onlyNew=false;markSeen([...POP])}
@@ -1292,7 +1265,7 @@ document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.checked
 
 /* ---------------- avvio ---------------- */
 $('date').value=S.date;$('rangeLbl').textContent=rangeLabel();
-const savedSubs=store.get('f2f-subs',null);if(Array.isArray(savedSubs)){S.subs=new Set(savedSubs);if(!store.get('f2f-subs-v2',false)){['spettacolo','evento','natale'].forEach(k=>S.subs.add(k));store.set('f2f-subs',[...S.subs]);store.set('f2f-subs-v2',true)}if(!store.get('f2f-subs-v3',false)){['mercato_rionale','mercato_contadino'].forEach(k=>S.subs.add(k));store.set('f2f-subs',[...S.subs]);store.set('f2f-subs-v3',true)}}
+const savedSubs=store.get('f2f-subs',null);if(Array.isArray(savedSubs)){S.subs=new Set(savedSubs);if(!store.get('f2f-subs-v2',false)){['spettacolo','evento','natale'].forEach(k=>S.subs.add(k));store.set('f2f-subs',[...S.subs]);store.set('f2f-subs-v2',true)}if(!store.get('f2f-subs-v3',false)){['mercato_rionale','mercato_contadino'].forEach(k=>S.subs.add(k));store.set('f2f-subs',[...S.subs]);store.set('f2f-subs-v3',true)}if(!store.get('f2f-subs-v4',false)){['sede_congressi','sede_fiere'].forEach(k=>S.subs.add(k));store.set('f2f-subs',[...S.subs]);store.set('f2f-subs-v4',true)}}
 drawFilters();drawProvinces();legend();render();checkNewEvents();
 const so=store.get('f2f-origin',null);if(so&&so.lat)setOrigin(so);
 S.checked=Date.now();loadPlaces();loadComuni();loadBackendEvents();loadArchiveExtras();

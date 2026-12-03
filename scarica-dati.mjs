@@ -19,7 +19,7 @@ const UA = 'ToscanaF2F-LocationFinder/1.0 (GitHub Actions; aggiornamento notturn
 const TENGO = ['name', 'brand', 'operator', 'brand:wikidata', 'operator:wikidata', 'shop', 'amenity', 'leisure', 'sport', 'healthcare',
   'addr:street', 'addr:place', 'addr:housenumber', 'addr:postcode', 'addr:city', 'addr:town', 'addr:village', 'addr:province',
   'phone', 'contact:phone', 'mobile', 'contact:mobile', 'phone:mobile', 'email', 'contact:email',
-  'website', 'contact:website', 'url', 'opening_hours', 'indoor', 'building', 'climbing', 'natural', 'description'];
+  'website', 'contact:website', 'url', 'opening_hours', 'indoor', 'building', 'climbing', 'natural', 'description', 'religion', 'tourism'];
 
 const CATEGORIE =
   'nwr["shop"~"^(supermarket|mall|department_store)$"](area.c);' +
@@ -149,13 +149,13 @@ const oggiISO = () => new Date().toISOString().slice(0, 10);
 
 function tipoEvento(testo) {
   const t = testo.toLowerCase();
-  if (/congress|convegn|conferenz|simposi|summit|forum|seminari|workshop|corso ecm|\becm\b|meeting/.test(t)) return 'convegno';
-  const show = /concert|spettacol|teatro|cinema|recital|musical|opera lirica|balletto|danza|cabaret|stand.?up|show\b|live\b/.test(t);
+  if (/congress|convegn|conferenz|simposi|summit|seminari|giornate di studio|\bforum\b|corso ecm|\becm\b|\bmeeting\b/.test(t) && !/mercat|market|sagra|festa\b/.test(t)) return 'convegno';
+  const show = /concert|spettacol|teatro|cinema|recital|musical|opera lirica|balletto|danza|cabaret|stand.?up|show\b|live\b|festival musical|blues|jazz|dj set/.test(t) && !/flower show|dog show|car show|horse show|cooking show|expo\b/.test(t);
   if (show && !/mercat|villaggio|market|fiera|bancarell/.test(t)) return 'spettacolo';
   if (/natal|christmas|babbo|presep|weihnacht|avvento|befana|capodanno/.test(t)) return 'natale';
   if (/\bvin[oi]\b|wine|degust|cantin|calici|enolog|enogastronom/.test(t)) return 'vino';
-  if (/piant|fior|vivai|garden|giardin|florovivai|orchide/.test(t)) return 'piante';
-  if (/fiera|expo|salone|fair|esposizion|mostra mercato/.test(t)) return 'fiera';
+  if (/piant|fior|flower|\bplant|botanic|vivai|garden|giardin|florovivai|orchide/.test(t)) return 'piante';
+  if (/fiera|expo\b|salone|\bfair\b|esposizion|mostra mercato|flower show|dog show|car show/.test(t)) return 'fiera';
   if (/mercat|market|sagra|antiquar|vintage|artigian|bancarell/.test(t)) return 'mercato';
   return 'evento';
 }
@@ -218,7 +218,7 @@ async function aggiornaEventi(comuni) {
   if (SITO) {
     try {
       const r = await fetch(`${SITO}data/eventi.json?t=${Date.now()}`, { signal: AbortSignal.timeout(30_000) });
-      if (r.ok) for (const e of (await r.json()).e || []) if (e.auto && (e.to || e.from) >= oggi) eventi.set(chiaveEvento(e), e);
+      if (r.ok) for (const e of (await r.json()).e || []) if (e.auto && (e.to || e.from) >= oggi) { const k2 = tipoEvento(e.name); if (k2 !== 'evento') e.kind = k2; eventi.set(chiaveEvento(e), e); }
     } catch {}
   }
   console.log(`   ↺ ${eventi.size} eventi automatici ancora in corso`);
