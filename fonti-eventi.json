@@ -364,5 +364,15 @@
   "comune": "Pisa",
   "organizzatore": "Pisa Book Festival",
   "max": 0
+ },
+ {
+  "nome": "Arezzo Fiere – calendario da CantonFair",
+  "url": "https://cantonfair.net/event-location/29481-arezzo-arezzo-fiere-e-congressi-tuscany-italy",
+  "filtro": "/event/\\d+-",
+  "lettura": "pagina",
+  "prov": "AR",
+  "comune": "Arezzo",
+  "organizzatore": "",
+  "max": 30
  }
 ]

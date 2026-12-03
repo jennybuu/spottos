@@ -23,7 +23,19 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Poppins,system
 button,input,select,textarea{font:inherit;color:inherit}
 a{color:var(--acc)}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-header{position:sticky;top:0;z-index:1500;background:#fff;color:var(--ink);border-bottom:3px solid var(--acc);padding:10px max(2vw,14px);display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px 16px;align-items:center}
+header{position:sticky;top:0;z-index:1500;background:#fff;color:var(--ink);border-bottom:3px solid var(--acc);padding:10px max(2vw,14px);display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;gap:10px 16px;align-items:center}
+#goEv{height:44px;border:0;border-radius:10px;background:var(--acc);color:#fff;font:600 15px Poppins,system-ui,sans-serif;padding:0 16px;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:8px}
+#goEv svg{width:18px;height:18px}#goEv.back{background:#111}
+.evhead{margin:12px 12px 0;font:600 20px Poppins,system-ui,sans-serif;display:flex;align-items:center;gap:8px}.evhead small{font:400 13px Poppins,system-ui,sans-serif;color:var(--mute)}
+body:not(.ev) #evStatus,body:not(.ev) .evhead,body:not(.ev) #newbar,body:not(.ev) #addEv{display:none!important}
+#pop{display:none!important}
+#addEv{margin:8px 12px 0;font-size:14px}#addEv summary{cursor:pointer;font-weight:600;color:var(--acc);list-style:none}#addEv summary::-webkit-details-marker{display:none}
+#evForm{display:grid;gap:8px;margin-top:8px;padding:12px;border:1px solid var(--line);border-radius:12px}
+#evForm label{display:grid;gap:3px;font-size:13px;color:var(--mute)}#evForm .two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+#evForm input,#evForm select{height:40px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:15px Poppins,system-ui,sans-serif;background:#fff;color:var(--ink);min-width:0}
+#newbar{margin:8px 12px 0;align-items:center;flex-wrap:wrap;gap:4px 10px;font-size:13px;color:var(--mute)}
+#newbar .dot{width:8px;height:8px;border-radius:50%;background:var(--acc)}
+.lnk{border:0;background:none;padding:2px 0;font:500 13px Poppins,system-ui,sans-serif;color:var(--ink);text-decoration:underline;cursor:pointer}
 header h1{margin:0;font-size:26px;line-height:1;font-weight:600;letter-spacing:-.5px;display:flex;align-items:center;gap:8px}header h1 img{width:38px;height:38px}header h1 b{font-weight:800;color:var(--acc)}
 
 .start{position:relative;display:flex;gap:8px}
@@ -50,6 +62,16 @@ aside{overflow-y:auto;border-right:1px solid var(--line);background:var(--bg)}
 .chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 .chip.cat[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
 .chip svg{width:16px;height:16px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:0;border-bottom:2px solid var(--line);margin:4px 12px 0}
+.tabs button{border:0;background:none;padding:12px 6px;font:600 16px Poppins,system-ui,sans-serif;color:var(--mute);cursor:pointer;border-bottom:3px solid transparent;margin-bottom:-2px}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--acc)}
+.tabs span{font-weight:400;font-size:13px;color:var(--mute)}
+.grp{margin:14px 2px 6px;font:600 13px Poppins,system-ui,sans-serif;text-transform:uppercase;letter-spacing:.5px;color:var(--acc);display:flex;justify-content:space-between}
+.grp span{color:var(--mute);font-weight:400}
+.lst{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.lst button{border:1px solid var(--line);background:#fff;border-radius:99px;padding:5px 10px;font:500 13px Poppins,system-ui,sans-serif;cursor:pointer;color:var(--ink)}
+.lst button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.lst button[data-l=da][aria-pressed=true]{background:var(--acc);border-color:var(--acc)}
 .catrow{display:flex;align-items:center;gap:6px}.more{border:0;background:none;color:var(--mute);font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}.sub{margin:8px 0 2px 4px}.sub[hidden]{display:none}.sub .chip{min-height:30px;font-size:13px}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .f{display:grid;gap:4px;font-size:13px;color:var(--mute)}
@@ -57,6 +79,9 @@ select,input[type=date],input[type=search]{height:44px;border-radius:10px;border
 .seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;background:var(--chip);padding:4px;border-radius:12px;border:1px solid var(--line)}
 .seg button{min-height:40px;border:0;border-radius:9px;background:transparent;cursor:pointer;font-size:14px;color:var(--ink)}
 .seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);font-weight:600}
+.dbox{position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--chip);font:500 14px Poppins,system-ui,sans-serif;cursor:pointer;min-width:0}
+.dbox span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.dbox svg{width:18px;height:18px;flex:none;color:var(--mute)}
+.dbox input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;border:0}
 .dateRow{display:grid;grid-template-columns:44px minmax(0,1fr) 44px;gap:6px;margin-top:6px}.dateRow .btn{justify-content:center;padding:0;font-size:20px}
 #comune{height:44px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 12px;font-size:16px;width:100%}
 #rangeLbl,#comuneNote{display:block;margin-top:4px}
@@ -130,6 +155,15 @@ select,input[type=date],input[type=search]{height:44px;border-radius:10px;border
 #map .lb{fill:var(--ink);stroke:var(--land);paint-order:stroke;font-weight:800;pointer-events:none}
 #map .lb2{fill:#9a9a9a;font-style:italic;pointer-events:none}
 #map .cap{fill:var(--ink);stroke:var(--land);pointer-events:none}
+#map .river{fill:none;stroke:#b9c9d6;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#map .lake{fill:#dfe7ee;stroke:#b9c9d6;pointer-events:none}
+#map .road{fill:none;stroke:#dedede;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}
+#map .road.a{stroke:#c9c9c9}
+#map .rlb{fill:#fff;font-weight:700;pointer-events:none}#map .rbg{fill:#9a9a9a;pointer-events:none}
+#map .area{fill:#b4b4b4;font-style:italic;letter-spacing:.06em;text-transform:uppercase;pointer-events:none}
+#map .town{fill:#6b6b6b;pointer-events:none}
+#map .tlb{fill:#555;stroke:var(--land);paint-order:stroke;font-weight:500;pointer-events:none}
+#map.far .tlb,#map.far .rlb,#map.far .rbg{display:none}
 #map .pin,#map .clu{cursor:pointer}
 #map .halo{animation:pulse 2s ease-out infinite;transform-origin:center}
 @keyframes pulse{0%{opacity:.45;transform:scale(.6)}100%{opacity:0;transform:scale(1.6)}}
@@ -158,6 +192,7 @@ select,input[type=date],input[type=search]{height:44px;border-radius:10px;border
     <button class="btn" id="gps" title="Usa la mia posizione"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="7"/></svg><span>GPS</span></button>
     <ul id="sugg" role="listbox"></ul>
   </div>
+  <button id="goEv" type="button">Eventi</button>
   <span class="pill" id="mode">Verifica connessione…</span>
 </header>
 <div id="banner"></div>
@@ -167,19 +202,34 @@ select,input[type=date],input[type=search]{height:44px;border-radius:10px;border
       <h2>Provincia</h2>
       <div class="chips" id="provs"></div>
       <label class="f" style="margin-top:12px">Comune / città
-        <input id="comune" type="search" list="comuni-dl" autocomplete="off" placeholder="Tutta la provincia · scrivi per cercare un comune">
+        <input id="comune" type="search" list="comuni-dl" autocomplete="off" placeholder="Cerca un comune">
         <datalist id="comuni-dl"></datalist>
       </label>
       <span class="note" id="comuneNote"></span>
       <div class="f" style="margin-top:12px">Periodo
         <div class="seg" id="dmode" role="group" aria-label="Periodo"><button data-m="day" aria-pressed="true">Giorno</button><button data-m="week" aria-pressed="false">Settimana</button><button data-m="month" aria-pressed="false">Mese intero</button></div>
-        <div class="dateRow"><button class="btn" id="dprev" aria-label="Periodo precedente">‹</button><input type="date" id="date" aria-label="Data"><button class="btn" id="dnext" aria-label="Periodo successivo">›</button></div>
-        <span class="note" id="rangeLbl"></span>
+        <div class="dateRow"><button class="btn" id="dprev" aria-label="Periodo precedente">‹</button><label class="dbox"><span id="rangeLbl"></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18"/></svg><input type="date" id="date" aria-label="Scegli la data"></label><button class="btn" id="dnext" aria-label="Periodo successivo">›</button></div>
       </div>
     </div>
+    <div class="evhead">Radar eventi <small id="nEv"></small></div>
+    <div id="newbar" style="display:none"></div>
+    <details id="addEv"><summary>+ Aggiungi un evento trovato sui social</summary>
+      <form id="evForm" autocomplete="off">
+        <p class="note">Per gli eventi visti su Instagram, Facebook o altrove. Restano salvati in questo browser.</p>
+        <label>Nome dell'evento *<input name="name" required maxlength="140"></label>
+        <label>Tipo<select name="kind"></select></label>
+        <div class="two"><label>Dal *<input type="date" name="from" required></label><label>Al<input type="date" name="to"></label></div>
+        <label>Comune *<input name="comune" list="comuni-dl" required placeholder="Cerca un comune"></label>
+        <label>Luogo o indirizzo<input name="addr" maxlength="140" placeholder="es. Piazza Santa Croce"></label>
+        <label>Link del post o dell'evento<input name="link" type="url" placeholder="https://www.instagram.com/…"></label>
+        <div class="two"><label>Telefono organizzatore<input name="phone" type="tel"></label><label>Email organizzatore<input name="email" type="email"></label></div>
+        <button class="btn pri" type="submit">Salva evento</button> <span class="note" id="evFormMsg"></span>
+      </form>
+    </details>
     <div class="box">
-      <h2>Categorie</h2>
+      <h2 id="catTitle">Categorie</h2>
       <div id="cats"></div>
+      <div id="lists" class="chips" style="margin-top:6px"></div>
     </div>
     <div class="bar"><div><b id="count">—</b><span class="note" id="stamp" style="display:block"></span></div><span id="spin"></span><button class="btn sm" id="refresh" title="Scarica subito i dati più recenti direttamente da OpenStreetMap">↻ Aggiorna</button></div>
     <div id="evStatus" class="evst" style="display:none"></div>
@@ -386,7 +436,12 @@ function kindOf(t){
   if(t.shop==='supermarket')return'supermarket';if(t.shop==='mall')return'mall';if(t.shop==='department_store')return'department_store';
   if(t.amenity==='pharmacy')return'pharmacy';if(t.amenity==='hospital')return'hospital';
   if(t.amenity==='clinic'||t.healthcare==='clinic'||t.healthcare==='centre')return'clinic';
-  if(t.sport==='climbing')return'climbing';if(t.leisure==='fitness_centre')return'fitness';if(t.leisure==='sports_centre')return'sports_centre';
+  if(t.sport==='climbing'){ // solo palestre di arrampicata, niente falesie
+    const n=`${t.name||''} ${t.description||''}`;
+    const falesia=t.natural||/^(crag|area|route|boulder)$/.test(t.climbing||'')||/falesia|parete|crag|settore|via ferrata/i.test(n);
+    const palestra=t.leisure==='sports_centre'||t.leisure==='fitness_centre'||t.indoor==='yes'||!!t.building||/palestra|gym|boulder|climbing|arrampic|verticale|bloc/i.test(n)||t.website||t.phone||t['contact:phone'];
+    return !falesia&&palestra?'climbing':null;
+  }if(t.leisure==='fitness_centre')return'fitness';if(t.leisure==='sports_centre')return'sports_centre';
   if(t.amenity==='marketplace')return CONTADINO.test([t.name,t.description,t.operator,t.marketplace,t['mercato:tipo']].join(' '))?'mercato_contadino':'mercato_rionale';if(t.amenity==='conference_centre')return'convegno';if(t.amenity==='exhibition_centre')return'fiera';
   return null;
 }
@@ -533,7 +588,7 @@ async function loadPlaces(force,quietRetry){
   if(!subs.length){S.places=[];busy(false);render();return}
   const byComune=S.comune&&!S.comune.startsWith('name:');
   const area=byComune?'c'+S.comune:'p'+p.s;
-  const areaQ=byComune?`rel["boundary"="administrative"]["admin_level"="8"]["ref:ISTAT"="${S.comune.replace(/"/g,'')}"];map_to_area->.s;`:`area["ISO3166-2"="IT-${p.s}"]->.s;`;
+  const areaQ=byComune?(S.comune.startsWith('nome:')?`area["ISO3166-2"="IT-${p.s}"]->.pp;rel["boundary"="administrative"]["admin_level"="8"]["name"="${S.comune.slice(5).replace(/"/g,'')}"](area.pp);map_to_area->.s;`:`rel["boundary"="administrative"]["admin_level"="8"]["ref:ISTAT"="${S.comune.replace(/"/g,'')}"];map_to_area->.s;`):`area["ISO3166-2"="IT-${p.s}"]->.s;`;
   const have={},need=[];let oldest=Date.now();
   for(const k of subs){const c=cGet(ckey(area,k));if(c){have[k]=c.d;oldest=Math.min(oldest,c.t)}if(!c||force||Date.now()-c.t>FRESH)need.push(k)}
   const hadCache=Object.keys(have).length>0;
@@ -619,9 +674,9 @@ function range(){
 function daysIn([a,b]){const out=[],x=new Date(a);while(x<=b){out.push(new Date(x));x.setDate(x.getDate()+1)}return out}
 const fmtD=(d,o={weekday:'short',day:'numeric',month:'short'})=>d.toLocaleDateString('it-IT',o);
 function rangeLabel(){const[a,b]=range();
-  if(S.dmode==='day')return fmtD(a,{weekday:'long',day:'numeric',month:'long',year:'numeric'});
-  if(S.dmode==='week')return`Settimana da ${fmtD(a)} a ${fmtD(b,{weekday:'short',day:'numeric',month:'short',year:'numeric'})}`;
-  return`Tutto il mese di ${fmtD(a,{month:'long',year:'numeric'})}`;
+  if(S.dmode==='day')return fmtD(a,{weekday:'short',day:'numeric',month:'long',year:'numeric'});
+  if(S.dmode==='week')return`Settimana dal ${fmtD(a,{day:'numeric',month:'short'})} al ${fmtD(b,{day:'numeric',month:'short',year:'numeric'})}`;
+  return`Mese di ${fmtD(a,{month:'long',year:'numeric'})}`;
 }
 const evDatesInRange=ev=>daysIn(range()).filter(d=>evActive(ev,d));
 function nthSun(y,m,n){const d=new Date(y,m,1);return new Date(y,m,1+((7-d.getDay())%7)+7*(n-1))}
@@ -749,7 +804,7 @@ function sameEvent(a,b){
 }
 function dedupe(list){const out=[];for(const e of list)if(!out.some(o=>sameEvent(o,e)))out.push(e);return out}
 function visibleItems(){
-  const evs=dedupe([...EVENTS,...S.archEvents,...S.extraEvents].filter(e=>(S.comuneName?e.comune===S.comuneName||(!e.comune&&e.prov===S.prov):e.prov===S.prov)&&S.subs.has(e.kind)&&evDatesInRange(e).length));
+  const evs=dedupe([...mieiEventi(),...EVENTS,...S.archEvents,...S.extraEvents].filter(e=>(S.comuneName?e.comune===S.comuneName||(!e.comune&&e.prov===S.prov):e.prov===S.prov)&&S.subs.has(e.kind)&&evDatesInRange(e).length));
   return [...S.places,...evs];
 }
 /* ---------------- contatti e indirizzi ---------------- */
@@ -869,22 +924,40 @@ function card(it){
     ${it.note?`<div>${I.info}<span>${esc(it.note)}</span></div>`:''}
   </div>
   ${it.src!=='evt'?`<div class="flux">${it.flusso?`${I.info} Maggior flusso: <b>${esc(it.flusso)}</b>${it.flussoFonte?` <span class="note">· fonte: ${esc(it.flussoFonte)}</span>`:''}<br>`:''}<a href="${esc(gpop(it))}" target="_blank" rel="noopener">Vedi i giorni e gli orari di maggior flusso su Google Maps</a></div>`:''}
+  ${it.mio?`<div class="note" style="margin-top:8px">Aggiunto da te · <button class="lnk" data-delmio="${esc(it.id)}">Elimina</button></div>`:''}
+  ${it.src==='evt'?`<div class="lst" role="group" aria-label="Lista">${LISTE.map(([k,lab])=>`<button data-ls="${k}" data-k="${esc(listKey(it))}" aria-pressed="${LST[listKey(it)]===k}">${lab}</button>`).join('')}</div>`:''}
   ${L?`<div class="log"><div>📍 Distanza<b>${L.exact?'':'≈ '}${L.km.toFixed(1)} km</b></div><div>🚗 Auto<b>${L.exact?'':'≈ '}${fmtMin(L.car)}</b></div><div>🚌 Mezzi<b>${L.ptExact?'':'≈ '}${fmtMin(L.pt)}</b></div></div>`:''}
 </article>`;
 }
 let fitAll=false,lastItems=[];
 function render(redrawMap=true){
-  let items=visibleItems();
+  const tutti=visibleItems();
+  const nEv=tutti.filter(i=>i.src==='evt').length,nPl=tutti.length-nEv;
+  $('nEv').textContent=`${nEv} nel periodo`;
+  let items=tutti.filter(i=>(i.src==='evt')===(S.tab==='eventi'));
+  if(S.tab==='eventi'&&S.onlyNew)items=items.filter(i=>isNew(i));
+  if(S.tab==='eventi'&&S.lst!=='tutti')items=items.filter(i=>S.lst==='nessuna'?!LST[listKey(i)]:LST[listKey(i)]===S.lst);
   items.forEach(it=>it._d=S.origin?(logistics(it).km):0);
   const hasC=i=>{if(i.src==='evt')return 1;const sc=(i.web&&SITEC[siteKey(i.web)])||(i.brandWeb&&SITEC[siteKey(i.brandWeb)]);return(i.phones?.length||i.emails?.length||sc?.t?.length||sc?.e?.length||i.brandPhone||i.brandEmail)?1:0};
   items.forEach(i=>i._c=hasC(i));
-  // prima gli eventi, poi i luoghi con almeno un telefono o un'email, poi gli altri; dentro ogni gruppo per distanza (o nome)
-  items.sort((a,b)=>(a.src==='evt')!==(b.src==='evt')?(a.src==='evt'?-1:1):(b._c-a._c)||(S.origin?a._d-b._d:a.name.localeCompare(b.name,'it')));lastItems=items;
-  const n=items.length,ev=items.filter(i=>i.src==='evt').length;
-  const pl=items.filter(i=>i.src!=='evt'),sc=i=>i.web&&SITEC[siteKey(i.web)],wp=pl.filter(i=>i.phones?.length||sc(i)?.t?.length).length,we=pl.filter(i=>i.emails?.length||sc(i)?.e?.length).length;
-  $('count').textContent=`${n} risultati${ev?` · ${ev} eventi`:''}`;
-  $('list').innerHTML=n?items.slice(0,S.limit).map(card).join('')+(n>S.limit?`<button class="btn" id="more" style="justify-self:center">Mostra altri (${n-S.limit})</button>`:'')
-    :`<div class="empty">${S.live===false&&![...S.subs].some(k=>SUBCAT[k]==='EVT')?'Server OpenStreetMap non raggiungibile: per ora sono disponibili solo Eventi & Mercati.':'Nessun risultato con questi filtri.'}</div>`;
+  let html='';
+  if(S.tab==='eventi'){
+    // eventi divisi per tipo; dentro ogni tipo per data (o per distanza se c'è il punto di partenza)
+    const ord=SUBS.EVT.map(([k])=>k);
+    items.forEach(i=>i._t=+(evDatesInRange(i)[0]||0));
+    items.sort((a,b)=>(ord.indexOf(a.kind)-ord.indexOf(b.kind))||(S.origin?a._d-b._d:a._t-b._t)||a.name.localeCompare(b.name,'it'));
+    let shown=items.slice(0,S.limit),last='';
+    for(const it of shown){if(it.kind!==last){last=it.kind;const lab=(SUBS.EVT.find(([k])=>k===last)||[0,'Altri eventi'])[1];html+=`<div class="grp">${esc(lab)}<span>${items.filter(x=>x.kind===last).length}</span></div>`}html+=card(it)}
+  }else{
+    // luoghi: con il punto di partenza dal più vicino al più lontano; senza, prima quelli con telefono o email
+    items.sort((a,b)=>S.origin?(a._d-b._d):((b._c-a._c)||a.name.localeCompare(b.name,'it')));
+    html=items.slice(0,S.limit).map(card).join('');
+  }
+  lastItems=items;
+  const n=items.length;
+  $('count').textContent=S.tab==='eventi'?`${n} eventi${S.lst!=='tutti'?' in questa lista':''}`:`${n} luoghi${S.origin?' · dal più vicino':''}`;
+  $('list').innerHTML=n?html+(n>S.limit?`<button class="btn" id="more" style="justify-self:center">Mostra altri (${n-S.limit})</button>`:'')
+    :`<div class="empty">${S.tab==='eventi'&&S.lst!=='tutti'?'Nessun evento in questa lista per il periodo scelto.':'Nessun risultato con questi filtri.'}</div>`;
   if(redrawMap)drawMarkers(items);
   queueGeo(items.slice(0,S.limit));
 }
@@ -894,10 +967,32 @@ const NS='http://www.w3.org/2000/svg',K=400,CL=Math.cos(43.5*Math.PI/180),LON0=9
 const prj=(lat,lon)=>[(lon-LON0)*CL*K,(LAT0-lat)*K];
 const MW=(12.4-LON0)*CL*K,MH=(LAT0-42.2)*K;
 // Contorno approssimato della Toscana (lat, lon) – schematico
-const OUT=[[44.33,9.70],[44.45,9.90],[44.40,10.05],[44.30,10.20],[44.25,10.35],[44.20,10.50],[44.15,10.62],[44.17,10.80],[44.12,10.95],[44.08,11.10],[44.15,11.25],[44.20,11.40],[44.10,11.55],[44.00,11.65],[43.92,11.75],[43.85,11.95],[43.80,12.10],[43.72,12.22],[43.62,12.20],[43.55,12.12],[43.45,12.10],[43.35,12.05],[43.25,12.00],[43.12,11.95],[43.00,11.95],[42.88,11.92],[42.80,11.85],[42.70,11.80],[42.62,11.70],[42.52,11.62],[42.43,11.47],[42.39,11.40],[42.42,11.25],[42.38,11.18],[42.36,11.10],[42.42,11.08],[42.48,11.13],[42.55,11.10],[42.65,11.00],[42.76,10.88],[42.85,10.80],[42.92,10.72],[42.95,10.55],[42.92,10.50],[43.02,10.53],[43.20,10.53],[43.31,10.49],[43.42,10.40],[43.50,10.33],[43.55,10.30],[43.65,10.28],[43.78,10.27],[43.87,10.24],[43.95,10.17],[44.03,10.05],[44.06,9.98],[44.12,9.92],[44.20,9.85],[44.25,9.75]].map(([a,b])=>prj(a,b));
-const ISLANDS=[['LI',[[42.82,10.10],[42.82,10.32],[42.77,10.44],[42.73,10.42],[42.72,10.25],[42.75,10.10]]],['GR',[[42.38,10.88],[42.38,10.93],[42.34,10.93],[42.34,10.88]]],['LI',[[43.06,9.80],[43.06,9.84],[43.01,9.84],[43.01,9.80]]]];
+const OUT=[[44.045,10.02],[44.02,10.07],[43.99,10.12],[43.96,10.17],[43.93,10.21],[43.88,10.235],[43.85,10.25],[43.79,10.265],[43.72,10.27],[43.67,10.27],[43.63,10.285],[43.58,10.305],[43.52,10.315],[43.46,10.33],[43.4,10.415],[43.36,10.43],[43.3,10.48],[43.2,10.525],[43.1,10.53],[43.02,10.495],[42.97,10.49],[42.92,10.5],[42.935,10.56],[42.955,10.65],[42.93,10.75],[42.88,10.78],[42.82,10.8],[42.76,10.88],[42.72,10.98],[42.66,11.02],[42.61,11.08],[42.55,11.13],[42.48,11.17],[42.45,11.14],[42.44,11.08],[42.4,11.08],[42.37,11.13],[42.4,11.19],[42.41,11.29],[42.38,11.43],[42.47,11.58],[42.55,11.66],[42.63,11.76],[42.73,11.86],[42.8,11.87],[42.86,11.95],[42.95,11.97],[43.05,11.99],[43.12,11.97],[43.18,12.01],[43.28,12.05],[43.36,12.09],[43.43,12.13],[43.48,12.2],[43.55,12.23],[43.62,12.27],[43.7,12.25],[43.76,12.17],[43.8,12.06],[43.84,11.96],[43.88,11.83],[43.9,11.71],[43.96,11.62],[44.06,11.56],[44.16,11.45],[44.21,11.36],[44.15,11.24],[44.1,11.13],[44.12,10.98],[44.15,10.84],[44.16,10.66],[44.22,10.53],[44.27,10.4],[44.31,10.26],[44.38,10.13],[44.45,9.97],[44.48,9.85],[44.43,9.7],[44.33,9.74],[44.23,9.84],[44.13,9.96]].map(([a,b])=>prj(a,b));
+const ISLANDS=[['LI',[[42.60,10.08],[42.60,10.11],[42.57,10.11],[42.57,10.08]]],['LI',[[42.345,10.29],[42.345,10.33],[42.32,10.33],[42.32,10.29]]],['GR',[[42.265,11.09],[42.265,11.115],[42.245,11.115],[42.245,11.09]]],['LI',[[42.82,10.10],[42.82,10.32],[42.77,10.44],[42.73,10.42],[42.72,10.25],[42.75,10.10]]],['GR',[[42.38,10.88],[42.38,10.93],[42.34,10.93],[42.34,10.88]]],['LI',[[43.06,9.80],[43.06,9.84],[43.01,9.84],[43.01,9.80]]]];
 // Punto rappresentativo di ogni provincia per le aree schematiche
 const SITE={FI:[43.80,11.32],PO:[43.95,11.08],PT:[43.92,10.84],LU:[44.02,10.40],MS:[44.22,9.98],PI:[43.55,10.68],LI:[43.15,10.56],SI:[43.15,11.45],GR:[42.75,11.25],AR:[43.48,11.88]};
+// dettagli schematici: fiumi, autostrade e strade principali, laghi, città e zone
+const RIVERS=[[[43.87,11.70],[43.80,11.71],[43.72,11.76],[43.66,11.80],[43.55,11.80],[43.51,11.72],[43.52,11.57],[43.62,11.47],[43.66,11.45],[43.77,11.44],[43.77,11.33],[43.768,11.25],[43.78,11.10],[43.73,11.02],[43.72,10.95],[43.69,10.85],[43.66,10.63],[43.68,10.55],[43.716,10.40],[43.68,10.28]],
+  [[44.18,10.30],[44.11,10.41],[43.98,10.55],[43.86,10.50],[43.79,10.42],[43.78,10.27]],
+  [[43.25,11.47],[43.13,11.48],[42.95,11.30],[42.80,11.13],[42.66,11.01]],
+  [[43.50,11.10],[43.62,11.00],[43.71,10.95]],[[43.20,10.95],[43.30,10.75],[43.33,10.52]]];
+const ROADS=[['A1',[[44.08,11.24],[43.86,11.16],[43.81,11.20],[43.75,11.30],[43.66,11.45],[43.55,11.55],[43.47,11.78],[43.35,11.75],[43.20,11.84],[43.02,11.95],[42.90,11.98]]],
+  ['A11',[[43.81,11.20],[43.87,11.07],[43.92,10.92],[43.88,10.77],[43.85,10.52],[43.75,10.38]]],
+  ['A12',[[44.12,10.00],[44.05,10.07],[44.02,10.12],[43.93,10.23],[43.87,10.28],[43.75,10.38],[43.58,10.35],[43.40,10.47]]],
+  ['',[[43.77,11.18],[43.71,10.95],[43.66,10.63],[43.70,10.42],[43.56,10.33]]],
+  ['',[[43.73,11.23],[43.47,11.15],[43.33,11.30]]],
+  ['',[[43.40,10.47],[43.10,10.55],[42.93,10.76],[42.78,11.10],[42.44,11.21],[42.37,11.55]]],
+  ['',[[42.78,11.12],[43.00,11.25],[43.33,11.32],[43.35,11.60],[43.47,11.78]]]];
+const LAKES=[[43.835,10.335,.018,.03],[43.985,11.27,.012,.025],[43.13,11.98,.035,.02]];
+const TOWNS=[['Empoli',43.719,10.946],['Scandicci',43.754,11.189],['Sesto Fiorentino',43.832,11.199],['Campi Bisenzio',43.822,11.133],['Borgo San Lorenzo',43.955,11.386],['Figline',43.620,11.470],['Fucecchio',43.729,10.809],['Castelfiorentino',43.606,10.970],
+  ['Viareggio',43.867,10.250],['Camaiore',43.940,10.303],['Pietrasanta',43.957,10.227],['Forte dei Marmi',43.963,10.175],['Capannori',43.842,10.573],['Castelnuovo di G.',44.110,10.405],['Barga',44.074,10.481],
+  ['Carrara',44.078,10.098],['Aulla',44.215,9.971],['Pontremoli',44.376,9.879],['Montecatini Terme',43.883,10.773],['Pescia',43.903,10.689],['Quarrata',43.848,10.983],
+  ['Pontedera',43.662,10.632],['Cascina',43.676,10.550],['San Miniato',43.680,10.851],['Volterra',43.402,10.861],['Cecina',43.313,10.519],['Rosignano M.',43.405,10.471],['Piombino',42.925,10.526],['Portoferraio',42.813,10.315],
+  ['Follonica',42.926,10.761],['Orbetello',42.440,11.212],['Massa Marittima',43.050,10.888],['Castiglione d. Pescaia',42.765,10.880],['Poggibonsi',43.468,11.149],['Colle di Val d\'Elsa',43.421,11.126],['Montepulciano',43.093,11.781],
+  ['Chiusi',43.017,11.949],['Montalcino',43.059,11.489],['Montevarchi',43.524,11.567],['San Giovanni V.',43.565,11.531],['Cortona',43.275,11.986],['Sansepolcro',43.572,12.139],['Bibbiena',43.697,11.817]];
+const AREAS=[['Lunigiana',44.30,10.02],['Garfagnana',44.16,10.42],['Alpi Apuane',44.06,10.25],['Versilia',43.91,10.16],['Mugello',44.00,11.42],['Casentino',43.78,11.84],['Chianti',43.52,11.33],['Valdarno',43.60,11.62],
+  ['Val d\'Elsa',43.52,11.02],['Valdichiana',43.22,11.90],['Val d\'Orcia',43.02,11.62],['Monte Amiata',42.88,11.60],['Maremma',42.88,11.12],['Colline Metallifere',43.12,10.98]];
+const line=pts=>'M'+pts.map(p=>prj(...p).map(v=>v.toFixed(1)).join(',')).join('L');
 const sites=PROV.map(p=>({s:p.s,n:p.n,xy:prj(...SITE[p.s])}));
 function clipHalf(poly,a,b){ // tiene la parte più vicina ad a che a b
   const mx=(a[0]+b[0])/2,my=(a[1]+b[1])/2,nx=b[0]-a[0],ny=b[1]-a[1],f=p=>(p[0]-mx)*nx+(p[1]-my)*ny,out=[];
@@ -916,6 +1011,15 @@ function restyle(){const u=1/ppu();
   svg.querySelectorAll('.lb').forEach(t=>{t.setAttribute('font-size',13*u);t.setAttribute('stroke-width',3.5*u)});
   svg.querySelectorAll('.lb2').forEach(t=>{t.setAttribute('font-size',12*u)});
   svg.querySelectorAll('.cap').forEach(c=>{c.setAttribute('r',3*u);c.setAttribute('stroke-width',1.5*u)});
+  svg.querySelectorAll('.river').forEach(c=>c.setAttribute('stroke-width',(c.dataset.m?2.4:1.6)*u));
+  svg.querySelectorAll('.road').forEach(c=>c.setAttribute('stroke-width',(c.classList.contains('a')?1.8:1.1)*u));
+  svg.querySelectorAll('.lake').forEach(c=>c.setAttribute('stroke-width',.8*u));
+  svg.querySelectorAll('.town').forEach(c=>c.setAttribute('r',2*u));
+  svg.querySelectorAll('.tlb').forEach(t=>{t.setAttribute('font-size',11*u);t.setAttribute('stroke-width',3*u)});
+  svg.querySelectorAll('.area').forEach(t=>t.setAttribute('font-size',10*u));
+  svg.querySelectorAll('.rlb').forEach(t=>t.setAttribute('font-size',8.5*u));
+  svg.querySelectorAll('.rbg').forEach(r=>{const w=+r.dataset.w;r.setAttribute('width',w*u);r.setAttribute('height',12*u);r.setAttribute('rx',2.5*u);r.setAttribute('x',+r.dataset.x-w*u/2);r.setAttribute('y',+r.dataset.y-8.5*u)});
+  $('map').classList.toggle('far',VB.w>HOME.w*.62); // nomi delle città minori solo quando si ingrandisce
   svg.querySelectorAll('.cell').forEach(c=>c.setAttribute('stroke-width',(c.classList.contains('on')?2.6:.9)*u));
   const coast=svg.querySelector('.coast');if(coast)coast.setAttribute('stroke-width',2.2*u);
   const me=svg.querySelector('#meg g');if(me)me.setAttribute('transform',me.dataset.t+` scale(${u})`);
@@ -935,6 +1039,12 @@ function drawProvinces(){
   <path d="${land}" fill="var(--land)" filter="url(#landSh)"/>`+
   cells.map((c,i)=>`<path class="cell${c.s===S.prov?' on':''}" data-prov="${c.s}" d="${c.d}" style="--t:light-dark(${TINT[i]},#173540)"><title>Provincia di ${esc(PROV.find(p=>p.s===c.s).n)}</title></path>`).join('')+
   ISLANDS.map(([s,pts])=>`<path class="cell${s===S.prov?' on':''}" data-prov="${s}" style="--t:#ffffff" d="M${pts.map(p=>prj(...p).map(v=>v.toFixed(1)).join(',')).join('L')}Z"/>`).join('')+
+  AREAS.map(([n,la,lo])=>{const[x,y]=prj(la,lo);return`<text class="area" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${esc(n)}</text>`}).join('')+
+  LAKES.map(([la,lo,ry,rx])=>{const[x,y]=prj(la,lo);return`<ellipse class="lake" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" rx="${(rx*CL*K).toFixed(1)}" ry="${(ry*K).toFixed(1)}"/>`}).join('')+
+  RIVERS.map((r,i)=>`<path class="river" ${i<3?'data-m="1"':''} d="${line(r)}"/>`).join('')+
+  ROADS.map(([n,r])=>`<path class="road${n?' a':''}" d="${line(r)}"/>`).join('')+
+  ROADS.filter(r=>r[0]).map(([n,r])=>{const p=r[Math.floor(r.length/2)],[x,y]=prj(...p),w=n.length*7+8;return`<rect class="rbg" data-x="${x.toFixed(1)}" data-y="${y.toFixed(1)}" data-w="${w}"/><text class="rlb" x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="middle">${n}</text>`}).join('')+
+  TOWNS.map(([n,la,lo])=>{const[x,y]=prj(la,lo);return`<circle class="town" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"/><text class="tlb" x="${(x+4).toFixed(1)}" y="${(y+3.5).toFixed(1)}">${esc(n)}</text>`}).join('')+
   `<path class="coast" d="${land}" fill="none"/>`+
   `<text class="lb2" x="${prj(43.05,9.75)[0]}" y="${prj(43.05,9.75)[1]}">Mar Tirreno</text><text class="lb2" x="${prj(42.68,10.12)[0]}" y="${prj(42.68,10.12)[1]}">Isola d'Elba</text>`+
   PROV.map(p=>{const[x,y]=prj(p.lat,p.lon);return`<circle class="cap" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}"/><text class="lb" x="${x.toFixed(1)}" y="${(y-7).toFixed(1)}" text-anchor="middle">${esc(p.n)}</text>`}).join('')+
@@ -1054,11 +1164,36 @@ $('gps').addEventListener('click',()=>{
 
 /* ---------------- controlli filtri ---------------- */
 const OPEN=new Set();
+let MIEI=store.get('spotosc-miei',[]);
+function mieiEventi(){return MIEI.map(m=>({id:m.id,src:'evt',cat:'EVT',kind:m.kind,prov:m.prov,comune:m.comune,name:m.name,addr:m.addr||'',lat:m.lat,lon:m.lon,
+  rule:{k:'dated',from:m.from,to:m.to||m.from},when:m.to&&m.to!==m.from?`Dal ${fmtIt(m.from)} al ${fmtIt(m.to)}`:fmtIt(m.from),time:'',site:m.link||'',
+  org:{n:'',web:'',phone:m.phone||'',email:m.email||'',fb:/facebook\.com/.test(m.link||'')?m.link:''},fonteUrl:m.link||'',fonte:'Aggiunto da te',mio:true,aff:3}))}
+async function salvaMio(f){
+  const d=Object.fromEntries(new FormData(f));const msg=$('evFormMsg');
+  const c=comMap[String(d.comune).toLowerCase()];
+  if(!c||c==='dup'){msg.textContent='Scegli il comune dall\'elenco (se ce ne sono due uguali, quello con la provincia).';return}
+  if(d.to&&d.to<d.from){msg.textContent='La data di fine è prima di quella di inizio.';return}
+  msg.textContent='Cerco il luogo sulla mappa…';
+  let lat,lon;
+  try{const j=await fetchJSON(`${CONFIG.PHOTON}?q=${encodeURIComponent(`${d.addr?d.addr+', ':''}${c.n}`)}&limit=1&bbox=9.6,42.2,12.4,44.5`,{},8000);const g=j.features?.[0]?.geometry?.coordinates;if(g){lon=g[0];lat=g[1]}}catch(e){}
+  if(lat==null){const pr=PROV.find(p=>p.s===c.p);lat=pr.lat;lon=pr.lon}
+  MIEI.push({id:'mio-'+Date.now(),name:d.name.trim(),kind:d.kind,from:d.from,to:d.to||'',comune:c.n,prov:c.p,addr:d.addr.trim(),link:d.link.trim(),phone:d.phone.trim(),email:d.email.trim(),lat,lon});
+  store.set('spotosc-miei',MIEI);f.reset();msg.textContent='Salvato ✓';$('addEv').open=false;render();
+}
+S.tab=location.hash==='#eventi'?'eventi':'luoghi';S.lst='tutti'; // il sito si apre sempre sui luoghi
+const LISTE=[['da','Da contattare'],['contattato','Contattato'],['lavorato','Già lavorato']];
+const LST=store.get('spotosc-liste',{});
+const listKey=it=>String(`${it.name}|${it.comune||it.prov||''}`).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9|]+/g,' ').trim();
 function drawFilters(){
   $('provs').innerHTML=PROV.map(p=>`<button class="chip" data-prov="${p.s}" aria-pressed="${p.s===S.prov}">${p.n}</button>`).join('');
-  $('cats').innerHTML=Object.entries(CATS).map(([k,c])=>{
+  document.body.classList.toggle('ev',S.tab==='eventi');
+  const gb=$('goEv');gb.classList.toggle('back',S.tab==='eventi');
+  gb.innerHTML=S.tab==='eventi'?'← Luoghi':`${I.cal}Eventi`;
+  $('catTitle').textContent=S.tab==='eventi'?'Tipi di evento':'Categorie';
+  $('lists').innerHTML=S.tab==='eventi'?[['tutti','Tutti'],...LISTE,['nessuna','Senza lista']].map(([k,l])=>`<button class="chip" data-lst="${k}" aria-pressed="${S.lst===k}">${l}</button>`).join(''):'';
+  $('cats').innerHTML=Object.entries(CATS).filter(([k])=>(k==='EVT')===(S.tab==='eventi')).map(([k,c])=>{
     const all=SUBS[k].every(([s])=>S.subs.has(s)),some=SUBS[k].some(([s])=>S.subs.has(s));
-    const op=OPEN.has(k);
+    const op=OPEN.has(k)||k==='EVT';
     return `<div style="margin-bottom:8px"><div class="catrow"><button class="chip cat" style="--c:${c.c}" data-cat="${k}" aria-pressed="${some}">${c.i}${c.label}${some&&!all?' (parz.)':''}</button><button class="more" data-open="${k}" aria-expanded="${op}" title="Scegli i tipi">${op?'Chiudi':'Dettagli'}</button></div>
     <div class="chips sub"${op?'':' hidden'}>${SUBS[k].map(([s,l])=>`<button class="chip" data-sub="${s}" aria-pressed="${S.subs.has(s)}">${l}</button>`).join('')}</div></div>`}).join('');
 }
@@ -1068,6 +1203,9 @@ function setProv(s,keepComune){
   const c=cells.find(x=>x.s===s);fitTo(c.d.slice(1,-1).split('L').map(v=>v.split(',').map(Number)),0.05);
   reload();setTimeout(checkNewEvents,50); // avvisi per gli eventi nuovi della provincia appena scelta
 }
+function setTab(t){S.tab=t;S.limit=40;history.replaceState(null,'',t==='eventi'?'#eventi':location.pathname+location.search);drawFilters();render();window.scrollTo({top:0})}
+$('goEv').addEventListener('click',()=>setTab(S.tab==='eventi'?'luoghi':'eventi'));
+$('lists').addEventListener('click',e=>{const b=e.target.closest('[data-lst]');if(!b)return;S.lst=b.dataset.lst;S.limit=40;drawFilters();render()});
 $('provs').addEventListener('click',e=>{const b=e.target.closest('[data-prov]');if(b)setProv(b.dataset.prov)});
 $('cats').addEventListener('click',e=>{
   const o=e.target.closest('[data-open]');if(o){const k=o.dataset.open;OPEN.has(k)?OPEN.delete(k):OPEN.add(k);drawFilters();return}
@@ -1083,6 +1221,7 @@ $('comune').addEventListener('change',e=>pickComune(e.target.value));
 $('comune').addEventListener('input',e=>{const v=e.target.value.trim();if(!v||comMap[v.toLowerCase()]&&comMap[v.toLowerCase()]!=='dup'&&/\([A-Z]{2}\)$/.test(v))pickComune(v)});
 $('comune').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pickComune(e.target.value)}});
 function periodChanged(){$('date').value=S.date;$('rangeLbl').textContent=rangeLabel();document.querySelectorAll('#dmode button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.dmode));render();loadBackendEvents()}
+$('date').addEventListener('click',e=>{try{e.target.showPicker()}catch(_){}});
 $('date').addEventListener('change',e=>{S.date=e.target.value||todayISO;periodChanged()});
 $('dmode').addEventListener('click',e=>{const b=e.target.closest('[data-m]');if(b){S.dmode=b.dataset.m;periodChanged()}});
 function shift(n){const d=toDate(S.date);if(S.dmode==='month')d.setMonth(d.getMonth()+n,1);else d.setDate(d.getDate()+n*(S.dmode==='week'?7:1));S.date=`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;periodChanged()}
@@ -1094,6 +1233,11 @@ $('list').addEventListener('click',e=>{
   if(b){const id=b.dataset.crm,v=b.dataset.v,it=lastItems.find(x=>x.id===id);
     if(CRM[id]?.s===v)delete CRM[id];else CRM[id]={s:v,name:it.name,addr:it.addr||`${it.lat.toFixed(5)}, ${it.lon.toFixed(5)}`,phone:(it.phones||[it.org?.phone]).filter(Boolean).join(' / '),email:(it.emails||[it.org?.email]).filter(Boolean).join(' / '),web:it.src==='evt'?(it.site||''):(it.web||''),cat:SUBLABEL[it.kind],ts:new Date().toISOString()};
     store.set('f2f-crm',CRM);b.parentElement.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',CRM[id]?.s===x.dataset.v));return}
+  const dm=e.target.closest('[data-delmio]');
+  if(dm){if(confirm('Eliminare questo evento aggiunto da te?')){MIEI=MIEI.filter(m=>m.id!==dm.dataset.delmio);store.set('spotosc-miei',MIEI);render()}return}
+  const l=e.target.closest('[data-ls]');
+  if(l){const k=l.dataset.k,v=l.dataset.ls;if(LST[k]===v)delete LST[k];else LST[k]=v;store.set('spotosc-liste',LST);
+    l.parentElement.querySelectorAll('[data-ls]').forEach(x=>x.setAttribute('aria-pressed',LST[k]===x.dataset.ls));if(S.lst!=='tutti')render(false);return}
   const f=e.target.closest('[data-fly]');
   if(f){flyTo(f.dataset.fly);if(matchMedia('(max-width:860px)').matches)window.scrollTo({top:0,behavior:'smooth'});return}
   if(e.target.id==='more'){S.limit+=40;render(false)}
@@ -1109,23 +1253,22 @@ function checkNewEvents(){
   const fresh=[...EVENTS,...S.extraEvents,...S.archEvents].filter(e=>e.prov===S.prov&&isNew(e)&&vicino(e)&&!POP.some(p=>evKey(p)===evKey(e)));
   if(!fresh.length)return;
   POP.push(...fresh);drawPop();
-  try{if('Notification' in window&&Notification.permission==='granted'&&document.hidden)
-    fresh.slice(0,3).forEach(e=>new Notification('Nuovo evento: '+e.name,{body:`${e.when||''} · ${PROV.find(p=>p.s===e.prov)?.n||''}`}))}catch(err){}
 }
 function markSeen(list){SEEN=[...new Set([...SEEN,...list.map(evKey)])];store.set('f2f-seen-ev',SEEN);
   list.forEach(e=>{const i=POP.findIndex(p=>evKey(p)===evKey(e));if(i>=0)POP.splice(i,1)});drawPop();render(false)}
-function drawPop(){
-  const box=$('pop');if(!POP.length){box.innerHTML='';box.style.display='none';return}
-  const show=POP.slice(0,3);
-  box.style.display='grid';
-  box.innerHTML=show.map((e,i)=>`<div class="popc" style="--c:${CATS.EVT.c}">
-    <div class="poph"><span class="bdg new">Nuovo evento</span><span class="bdg">${esc(SUBLABEL[e.kind])}</span><button class="x" data-pseen="${i}" aria-label="Chiudi">×</button></div>
-    <b>${esc(e.name)}</b>
-    <span class="note">${esc(e.when||'')} · ${esc(e.comune||PROV.find(p=>p.s===e.prov)?.n||'')}</span>
-    <div class="acts">${e.site?ext(e.site,`${I.web} Sito ufficiale`,'btn sm pri'):''}<button class="btn sm" data-pgo="${i}">Vedi scheda</button></div>
-  </div>`).join('')+
-  `<div class="popf">${POP.length>3?`<span class="note">e altri ${POP.length-3} nuovi eventi</span>`:''}<button class="btn sm" id="pall">Segna tutti come visti</button>${'Notification' in window&&Notification.permission==='default'?'<button class="btn sm" id="pnotif">Avvisami anche con notifiche</button>':''}</div>`;
+function drawPop(){ // avviso discreto in cima alla pagina eventi (niente finestre sopra la mappa)
+  const box=$('newbar');if(!box)return;
+  if(!POP.length){box.innerHTML='';box.style.display='none';if(S.onlyNew){S.onlyNew=false;render(false)}return}
+  box.style.display='flex';
+  box.innerHTML=`<span class="dot"></span><span>${POP.length===1?'1 nuovo evento':`${POP.length} nuovi eventi`} dall'ultima visita</span>
+    <button class="lnk" id="nbShow">${S.onlyNew?'Mostra tutti':'Mostra solo i nuovi'}</button><button class="lnk" id="pall">Segna come visti</button>`;
 }
+$('evForm').querySelector('[name=kind]').innerHTML=SUBS.EVT.map(([k,l])=>`<option value="${k}"${k==='evento'?' selected':''}>${l}</option>`).join('');
+$('evForm').addEventListener('submit',e=>{e.preventDefault();salvaMio(e.target)});
+$('newbar').addEventListener('click',e=>{
+  if(e.target.id==='nbShow'){S.onlyNew=!S.onlyNew;S.limit=40;drawPop();render();return}
+  if(e.target.id==='pall'){S.onlyNew=false;markSeen([...POP])}
+});
 $('pop').addEventListener('click',e=>{
   const x=e.target.closest('[data-pseen]');if(x){markSeen([POP[+x.dataset.pseen]]);return}
   const g=e.target.closest('[data-pgo]');
@@ -1134,7 +1277,7 @@ $('pop').addEventListener('click',e=>{
     if(S.comuneName&&ev.comune!==S.comuneName){S.comune='';S.comuneName='';$('comune').value=''}
     if(!S.subs.has(ev.kind)){S.subs.add(ev.kind);drawFilters()}
     if(ev.prov!==S.prov)setProv(ev.prov);
-    markSeen([ev]);periodChanged();setTimeout(()=>{flyTo(ev.id);openCard(ev.id)},60);return}
+    S.tab='eventi';history.replaceState(null,'','#eventi');markSeen([ev]);drawFilters();periodChanged();setTimeout(()=>{flyTo(ev.id);openCard(ev.id)},60);return}
   if(e.target.id==='pall'){markSeen([...POP]);return}
   if(e.target.id==='pnotif'){try{Notification.requestPermission().then(r=>{e.target.textContent=r==='granted'?'Notifiche attive ✓':'Notifiche non consentite dal browser'})}catch(err){e.target.textContent='Notifiche non disponibili'}}
 });

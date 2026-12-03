@@ -19,7 +19,7 @@ const UA = 'ToscanaF2F-LocationFinder/1.0 (GitHub Actions; aggiornamento notturn
 const TENGO = ['name', 'brand', 'operator', 'brand:wikidata', 'operator:wikidata', 'shop', 'amenity', 'leisure', 'sport', 'healthcare',
   'addr:street', 'addr:place', 'addr:housenumber', 'addr:postcode', 'addr:city', 'addr:town', 'addr:village', 'addr:province',
   'phone', 'contact:phone', 'mobile', 'contact:mobile', 'phone:mobile', 'email', 'contact:email',
-  'website', 'contact:website', 'url', 'opening_hours'];
+  'website', 'contact:website', 'url', 'opening_hours', 'indoor', 'building', 'climbing', 'natural', 'description'];
 
 const CATEGORIE =
   'nwr["shop"~"^(supermarket|mall|department_store)$"](area.c);' +
@@ -63,17 +63,27 @@ async function scaricaProvincia(sigla, istat) {
   // Così ogni luogo sa in quale comune si trova (serve al filtro "Comune / città").
   const query = `[out:json][timeout:900];
 area["ISO3166-2"="IT-${sigla}"]->.p;
-rel(area.p)["boundary"="administrative"]["admin_level"="8"]["ref:ISTAT"~"^${istat}"];
-map_to_area->.comuni;
+(rel(area.p)["boundary"="administrative"]["admin_level"="8"]["ref:ISTAT"~"^${istat}"]; rel(area.p)["boundary"="administrative"]["admin_level"="8"][!"ref:ISTAT"];)->.confini;
+.confini map_to_area->.comuni;
+(${CATEGORIE.replaceAll('(area.c)', '(area.p)')})->.tutti;
+(${CATEGORIE.replaceAll('(area.c)', '(area.comuni)')})->.dentro;
+(.tutti; - .dentro;)->.orfani;
+.orfani out tags center qt;
 foreach.comuni->.c(
   .c out tags;
   (${CATEGORIE})->.r;
   .r out tags center qt;
-);`;
+);
+.confini out tags center;`;
   const j = await overpass(query);
   const comuni = [], luoghi = [], visti = new Set();
   let comune = null;
+  const confini = [];
   for (const e of j.elements) {
+    if (e.type === 'relation') { // tutti i comuni, anche quelli con il confine "rotto" su OpenStreetMap
+      if (e.tags?.name && e.center) confini.push({ c: e.tags['ref:ISTAT'] || 'nome:' + e.tags.name, n: e.tags.name, lat: e.center.lat, lon: e.center.lon });
+      continue;
+    }
     if (e.type === 'area') {
       comune = e.tags?.['ref:ISTAT'] || null;
       if (comune && e.tags?.name && !comuni.some(c => c[0] === comune)) comuni.push([comune, e.tags.name]);
@@ -92,6 +102,25 @@ foreach.comuni->.c(
     luoghi.push([id, +lat.toFixed(6), +lon.toFixed(6), comune, t]);
   }
   if (!luoghi.length) throw new Error('nessun luogo ricevuto');
+  // comuni mancanti (confine non utilizzabile come area): si aggiungono all'elenco
+  for (const b of confini) if (!b.c.startsWith('nome:') && !comuni.some(c => c[0] === b.c || c[1] === b.n)) { comuni.push([b.c, b.n]); console.log(`   + comune ${b.n} aggiunto dall'elenco dei confini`); }
+  // luoghi rimasti senza comune: per la città scritta nell'indirizzo, altrimenti per il centro comunale più vicino
+  let assegnati = 0;
+  for (const l of luoghi) {
+    if (l[3]) continue;
+    const citta = norm(l[4]['addr:city'] || '');
+    const perNome = citta && (comuni.find(c => norm(c[1]) === citta) || confini.find(b => norm(b.n) === citta));
+    let codice = perNome?.[0] || perNome?.c;
+    if (!codice && confini.length) {
+      const d = b => (b.lat - l[1]) ** 2 + ((b.lon - l[2]) * Math.cos(l[1] * Math.PI / 180)) ** 2;
+      codice = confini.reduce((a, b) => (d(b) < d(a) ? b : a)).c;
+      codice = comuni.find(c => c[0] === codice || c[1] === confini.find(b => b.c === codice)?.n)?.[0] || codice;
+    }
+    if (codice) { l[3] = codice; assegnati++; }
+  }
+  // comuni senza codice ISTAT su OpenStreetMap: si tengono solo se hanno ricevuto dei luoghi
+  for (const b of confini) if (b.c.startsWith('nome:') && !comuni.some(c => c[1] === b.n) && luoghi.some(l => l[3] === b.c)) { comuni.push([b.c, b.n]); console.log(`   + comune ${b.n} aggiunto (senza codice ISTAT)`); }
+  if (assegnati) console.log(`   + ${assegnati} luoghi assegnati al comune per indirizzo o vicinanza`);
   comuni.sort((a, b) => a[1].localeCompare(b[1], 'it'));
   return { u: new Date().toISOString(), s: sigla, c: comuni, p: luoghi };
 }
@@ -211,10 +240,15 @@ async function aggiornaEventi(comuni) {
   const chiave = process.env.SERPAPI_KEY;
   if (chiave && SOLO_PRECEDENTI) console.log('   ℹ caricamento manuale: Google Events si aggiorna stanotte (risparmio le ricerche gratuite)');
   else if (chiave) {
-    const tutte = Object.keys(NOMI_PROV).flatMap(p => RICERCHE.map(q => [p, `${q} ${NOMI_PROV[p]}`]));
+    // oltre a Google Events, a rotazione: eventi pubblici di Facebook e post di Instagram indicizzati da Google
+    const meseAnno = new Date().toLocaleDateString('it-IT', { month: 'long', year: 'numeric' });
+    const tutte = Object.keys(NOMI_PROV).flatMap(p => [...RICERCHE.map(q => [p, `${q} ${NOMI_PROV[p]}`]),
+      [p, `site:facebook.com/events ${NOMI_PROV[p]}`], [p, `site:instagram.com evento ${NOMI_PROV[p]} ${meseAnno}`]]);
+    const nomiComuni = comuni.map(c => ({ n: c.n, k: norm(c.n), p: c.p })).filter(c => c.k.length > 3).sort((a, b) => b.k.length - a.k.length);
     const giorno = Math.floor(Date.now() / 864e5), inizio = (giorno * RICERCHE_PER_NOTTE) % tutte.length;
     for (let i = 0; i < RICERCHE_PER_NOTTE; i++) {
       const [prov, q] = tutte[(inizio + i) % tutte.length];
+      if (q.startsWith('site:')) { await ricercaSocial(q, prov, eventi, oggi, chiave, nomiComuni); continue; }
       try {
         const r = await fetch(`${SERPAPI}?engine=google_events&hl=en&gl=it&q=${encodeURIComponent(q)}&api_key=${chiave}`, { signal: AbortSignal.timeout(60_000) });
         const j = await r.json();
@@ -537,6 +571,34 @@ async function posizione(indirizzo, comune, prov) {
 }
 const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/\s+/g, ' ').trim();
 
+// eventi pubblicati sui social (Facebook, Instagram) e trovati da Google: si tengono solo se nel testo
+// ci sono una data completa (con l'anno) e un comune toscano
+async function ricercaSocial(q, prov, eventi, oggi, chiave, nomiComuni) {
+  try {
+    const r = await fetch(`${SERPAPI}?engine=google&google_domain=google.it&gl=it&hl=it&num=20&q=${encodeURIComponent(q)}&api_key=${chiave}`, { signal: AbortSignal.timeout(60_000) });
+    const j = await r.json();
+    if (j.error) throw new Error(j.error);
+    const social = /facebook/.test(q) ? 'Facebook' : 'Instagram';
+    let nuovi = 0;
+    for (const x of j.organic_results || []) {
+      const titolo = String(x.title || '').replace(/\s*[|·–-]\s*(Facebook|Instagram).*$/i, '').replace(/^.*?on Instagram:\s*/i, '').replace(/^["“]|["”]$/g, '').trim();
+      const testo = `${titolo}. ${x.snippet || ''} ${(x.rich_snippet?.top?.extensions || []).join(' ')}`;
+      const date = dateDalTesto(testo);
+      if (!titolo || titolo.length < 5 || !date || date[1] < oggi || date[0] > date[1]) continue;
+      const c = nomiComuni.find(c => new RegExp(`(^|[^a-zà-ù])${c.n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-zà-ù]|$)`, 'i').test(testo));
+      if (!c) continue;
+      const ev = { name: titolo.slice(0, 140), prov: c.p, comune: c.n, from: date[0], to: date[1], addr: '', site: x.link || '', fonteUrl: x.link || '',
+        org: { n: '', web: '', phone: '', email: '', fb: social === 'Facebook' ? x.link || '' : '' }, fonte: `${social} (trovato con Google)`, auto: true, visto: oggi };
+      const k = chiaveEvento(ev);
+      if (eventi.has(k)) continue;
+      const g = await posizione('', c.n, c.p); if (!g) continue;
+      Object.assign(ev, g, { kind: tipoEvento(testo) });
+      eventi.set(k, ev); nuovi++;
+    }
+    console.log(`   🔎 ${social} "${q}": ${nuovi} eventi nuovi`);
+  } catch (e) { console.log(`   ⚠ "${q}": ${e.message}`); }
+}
+
 // altri siti (file fonti-eventi.json). Per ogni fonte prova, in ordine:
 //  1. lettore dedicato (es. "tipo": "destinationflorence")
 //  2. calendario WordPress "The Events Calendar" (API pubblica del sito)
@@ -544,6 +606,7 @@ const norm = s => String(s || '').toLowerCase().normalize('NFD').replace(/[̀-ͯ
 //  4. eventi in formato standard schema.org nella pagina e nelle sue schede
 //  5. solo se "lettura": "pagina": titolo, date e comune letti dal testo della scheda (regole severe)
 const STATO_FONTI = [];
+let FINE_FONTI = Infinity;
 async function fontiAggiuntive(eventi, oggi, limite, comuni) {
   let fonti = [];
   try { fonti = JSON.parse(await (await import('node:fs/promises')).readFile('fonti-eventi.json', 'utf8')); } catch { return; }
@@ -556,9 +619,17 @@ async function fontiAggiuntive(eventi, oggi, limite, comuni) {
     delete e.descr; delete e.cat;
     eventi.set(chiaveEvento(e), e); return true;
   };
-  for (const f of Array.isArray(fonti) ? fonti : []) {
-    if (f.attiva === false) continue;
+  // tempo massimo per le fonti aggiuntive (il lavoro notturno deve restare sotto il limite di GitHub):
+  // ogni notte si parte da una fonte diversa, così in pochi giorni tutte vengono lette
+  const fineFonti = FINE_FONTI = Date.now() + +(process.env.FONTI_MINUTI || 30) * 60_000;
+  const elenco = (Array.isArray(fonti) ? fonti : []).filter(f => f.attiva !== false);
+  const giro = elenco.length ? Math.floor(Date.parse(oggi) / 864e5) % elenco.length : 0;
+  const ordinate = [...elenco.slice(giro), ...elenco.slice(0, giro)];
+  // schede già lette negli ultimi 7 giorni: non si rileggono (i loro eventi restano in archivio)
+  const recenti = new Set([...eventi.values()].filter(e => e.fonteUrl && e.visto && (Date.parse(oggi) - Date.parse(e.visto)) < 7 * 864e5).map(e => e.fonteUrl));
+  for (const f of ordinate) {
     const nome = f.nome || f.url || f.tipo;
+    if (Date.now() > fineFonti) { console.log(`   ⏸ ${nome}: rimandata alla prossima notte (tempo esaurito)`); continue; }
     let presi = 0, metodo = '';
     try {
       if (f.tipo === 'destinationflorence') { metodo = 'lettore dedicato'; for (const e of await destinationFlorence(oggi, new Set([...eventi.values()].filter(e => e.fonteUrl && e.visto && (Date.parse(oggi) - Date.parse(e.visto)) < 7 * 864e5).map(e => e.fonteUrl)))) if (await aggiungi(e, 'Destination Florence (Comune di Firenze)')) presi++; }
@@ -582,7 +653,7 @@ async function fontiAggiuntive(eventi, oggi, limite, comuni) {
             const link = [...new Set([...pg.html.matchAll(/href=["']([^"'#]+)["']/g)].map(m => { try { return new URL(m[1], pg.url).href; } catch { return null; } })
               .filter(u => u && new URL(u).hostname === host && u !== pg.url && !/\.(pdf|jpe?g|png|zip|docx?)$/i.test(u) && (f.filtro ? new RegExp(f.filtro, 'i').test(u) : /event|agenda|appuntament|manifestaz|spettacol|congress|convegn|fier|mercat|corso|corsi|formazione/i.test(new URL(u).pathname))))].slice(0, +(f.max ?? 40));
             const pagine = [pg];
-            for (const u of link) { try { const p2 = await pagina(u); if (p2) pagine.push(p2); } catch {} await attesa(400); }
+            for (const u of link) { if (recenti.has(u)) continue; if (Date.now() > fineFonti) break; try { const p2 = await pagina(u); if (p2) pagine.push(p2); } catch {} await attesa(400); }
             // per ogni scheda: prima il formato standard, altrimenti (se permesso) la lettura del testo
             const metodi = new Set();
             for (const [n, p2] of pagine.entries()) {
@@ -619,7 +690,8 @@ async function destinationFlorence(oggi, giaLette = new Set()) {
   const out = [];
   let lette = 0;
   // schede già lette nell'ultima settimana: si saltano (si rileggono ogni 7 giorni per gli aggiornamenti)
-  for (const { u } of schede.filter(x => !giaLette.has(x.u)).slice(0, +(process.env.DFL_MAX || 250))) {
+  for (const { u } of schede.filter(x => !giaLette.has(x.u)).slice(0, +(process.env.DFL_MAX || 120))) {
+    if (Date.now() > FINE_FONTI) break;
     try { const pg = await pagina(u); if (pg) { out.push(...leggiDestinationFlorence(pg.html, u, oggi)); lette++; } } catch {}
     await attesa(400);
   }
@@ -718,7 +790,7 @@ function dateDalTesto(t) {
   const mesi = Object.keys(MESI_IT).join('|'), z = n => String(n).padStart(2, '0'), M = x => MESI_IT[x.toLowerCase()];
   let m;
   // 14 novembre [2026] al 6 gennaio 2027 · 19 e 20 dicembre 2026 · 4-8 dicembre 2026
-  if ((m = t.match(new RegExp(`(\\d{1,2})(?:°|º)?(?:\\s+(${mesi}))?(?:\\s+(20\\d\\d))?\\s*(?:-|–|al|e|fino al)\\s*(?:\\w+\\s+)?(\\d{1,2})\\s+(${mesi})\\s+(20\\d\\d)`, 'i')))) {
+  if ((m = t.match(new RegExp(`(\\d{1,2})(?:°|º)?(?:\\s+(${mesi}))?(?:\\s+(20\\d\\d))?\\s*(?:-|–|al|e|fino al|until|to|through)\\s*(?:\\w+\\s+)?(\\d{1,2})\\s+(${mesi})\\s+(20\\d\\d)`, 'i')))) {
     const a2 = +m[6], m2 = M(m[5]), m1 = m[2] ? M(m[2]) : m2, a1 = m[3] ? +m[3] : (m1 > m2 ? a2 - 1 : a2);
     return [`${a1}-${z(m1)}-${z(m[1])}`, `${a2}-${z(m2)}-${z(m[4])}`];
   }
