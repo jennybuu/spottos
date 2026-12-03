@@ -580,15 +580,15 @@ async function fontiAggiuntive(eventi, oggi, limite, comuni) {
           // 4. formato standard nella pagina e nelle schede collegate
           if (!lista.length) {
             const link = [...new Set([...pg.html.matchAll(/href=["']([^"'#]+)["']/g)].map(m => { try { return new URL(m[1], pg.url).href; } catch { return null; } })
-              .filter(u => u && new URL(u).hostname === host && u !== pg.url && !/\.(pdf|jpe?g|png|zip|docx?)$/i.test(u) && (f.filtro ? new RegExp(f.filtro, 'i').test(u) : /event|agenda|appuntament|manifestaz|spettacol|congress|convegn|fier|mercat|corso|corsi|formazione/i.test(new URL(u).pathname))))].slice(0, +(f.max || 40));
+              .filter(u => u && new URL(u).hostname === host && u !== pg.url && !/\.(pdf|jpe?g|png|zip|docx?)$/i.test(u) && (f.filtro ? new RegExp(f.filtro, 'i').test(u) : /event|agenda|appuntament|manifestaz|spettacol|congress|convegn|fier|mercat|corso|corsi|formazione/i.test(new URL(u).pathname))))].slice(0, +(f.max ?? 40));
             const pagine = [pg];
             for (const u of link) { try { const p2 = await pagina(u); if (p2) pagine.push(p2); } catch {} await attesa(400); }
             // per ogni scheda: prima il formato standard, altrimenti (se permesso) la lettura del testo
             const metodi = new Set();
             for (const [n, p2] of pagine.entries()) {
-              const std = eventiSchema(p2.html, p2.url, f.prov);
+              const std = eventiSchema(p2.html, p2.url, f.prov, nomiComuni);
               if (std.length) { metodi.add('formato standard'); for (const e of std) lista.push({ ...e, fonteUrl: p2.url }); continue; }
-              if (n > 0 && f.lettura === 'pagina') { const e = dalTesto(p2.html, p2.url, f, nomiComuni, oggi); if (e) { lista.push(e); metodi.add('lettura della pagina'); } }
+              if ((n > 0 || f.singola) && f.lettura === 'pagina') { const e = dalTesto(p2.html, p2.url, f, nomiComuni, oggi); if (e) { lista.push(e); metodi.add('lettura della pagina'); } }
             }
             metodo = [...metodi].join(' + ');
           }
@@ -709,7 +709,12 @@ async function calendarioIcs(url, provDefault, nomiComuni) {
 //  - eventi solo online / webinar / FAD scartati
 //  - telefono ed email presi solo se non sono quelli generici del sito (piè di pagina o stesso dominio)
 const MESI_IT = { gennaio: 1, febbraio: 2, marzo: 3, aprile: 4, maggio: 5, giugno: 6, luglio: 7, agosto: 8, settembre: 9, ottobre: 10, novembre: 11, dicembre: 12 };
+const MESI_ALTRI = { jan: 'gennaio', feb: 'febbraio', mar: 'marzo', apr: 'aprile', may: 'maggio', jun: 'giugno', jul: 'luglio', aug: 'agosto', sep: 'settembre', oct: 'ottobre', nov: 'novembre', dec: 'dicembre',
+  gen: 'gennaio', mag: 'maggio', giu: 'giugno', lug: 'luglio', ago: 'agosto', set: 'settembre', ott: 'ottobre', dic: 'dicembre' };
 function dateDalTesto(t) {
+  // "20 Dec 2026", "20th December 2026", "20 dic. 2026" → "20 dicembre 2026"
+  t = t.replace(/(\d{1,2})(?:st|nd|rd|th)?\s+(jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec|gen|mag|giu|lug|ago|set|ott|dic)[a-z]*\.?(?=[\s,]+(?:20\d\d|\d{1,2}|$))/gi, (m, d, k) => `${d} ${MESI_ALTRI[k.toLowerCase()]}`)
+       .replace(/\b(january|february|march|april|may|june|july|august|september|october|november|december)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d\d)/gi, (m, mm, d, y) => `${d} ${MESI_ALTRI[mm.slice(0, 3).toLowerCase()]} ${y}`);
   const mesi = Object.keys(MESI_IT).join('|'), z = n => String(n).padStart(2, '0'), M = x => MESI_IT[x.toLowerCase()];
   let m;
   // 14 novembre [2026] al 6 gennaio 2027 · 19 e 20 dicembre 2026 · 4-8 dicembre 2026
@@ -727,8 +732,9 @@ function dalTesto(html, url, f, nomiComuni, oggi) {
   if (!titolo || titolo.length < 6) return null;
   const t = htmlTesto(html), i = t.indexOf(titolo);
   if (i < 0) return null;
-  const vicino = t.slice(i, i + 1500);
-  const date = dateDalTesto(vicino);
+  let vicino = t.slice(i, i + 1500);
+  let date = dateDalTesto(vicino);
+  if (!date) { vicino = t.slice(Math.max(0, i - 400), i + 1500); date = dateDalTesto(vicino); }
   if (!date || date[1] < oggi || date[0] > date[1]) return null;
   const parole = c => new RegExp(`(^|[^a-zà-ù])${c.n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}([^a-zà-ù]|$)`, 'i');
   const percorso = decodeURIComponent(new URL(url).pathname).replace(/[-_/]+/g, ' ');
@@ -743,14 +749,14 @@ function dalTesto(html, url, f, nomiComuni, oggi) {
   const sito = (corpo.match(/<a[^>]+href=["'](https?:[^"']+)["'][^>]*>[^<]{0,60}(?:organizza|sito ufficiale|sito dell'evento|sito web|maggiori informazioni)[^<]{0,40}</i) || [])[1] || '';
   const fascia = vicino.match(/\b(\d{1,2}[:.]\d{2})\s*(?:-|–|alle)\s*(\d{1,2}[:.]\d{2})\b/);
   const ore = fascia ? [0, `${fascia[1]} – ${fascia[2]}`] : vicino.match(/(?:ore|dalle)\s*(\d{1,2}[:.]\d{2})/i);
-  const luogo = (vicino.match(/\b(?:presso|sede|luogo|dove)\s*:?\s*([^\n]{4,90})/i) || [])[1] || '';
+  const luogo = ((vicino.match(/\b(?:presso|sede|luogo|dove)\s*:?\s*([^\n]{4,90})/i) || [])[1] || (vicino.match(/((?:[^\n,]{2,60}[,–-]\s*)?\b(?:via|viale|piazza|piazzale|corso|largo|lungarno|borgo)\s[^\n,]{2,50})/i) || [])[1] || '').trim();
   return { name: titolo.slice(0, 160), from: date[0], to: date[1], prov: c.p, comune: c.n, addr: luogo && !/online|webinar/i.test(luogo) ? `${luogo}, ${c.n}` : '',
     time: ore ? (fascia ? ore[1] : `dalle ${ore[1].replace('.', ':')}`) : '', site: sito || url, fonteUrl: url, descr: vicino.slice(0, 300),
     lungo: (Date.parse(date[1]) - Date.parse(date[0])) / 864e5 > 60 || undefined,
     org: { n: f.organizzatore || '', web: sito, phone: tel, email, fb: '' } };
 }
 
-function eventiSchema(html, url, provDefault) {
+function eventiSchema(html, url, provDefault, nomiComuni = []) {
   const out = [];
   const visita = o => {
     if (!o || typeof o !== 'object') return;
@@ -763,7 +769,9 @@ function eventiSchema(html, url, provDefault) {
       const online = /Virtual/i.test([].concat(loc['@type'] || []).join(' ')) || /Online/i.test(String(o.eventAttendanceMode || '')) && !/Mixed/i.test(String(o.eventAttendanceMode || ''));
       const capToscana = cap && { 50: 'FI', 56: 'PI', 57: 'LI', 55: 'LU', 51: 'PT', 59: 'PO', 52: 'AR', 53: 'SI', 58: 'GR', 54: 'MS' }[cap.slice(0, 2)];
       if (online || (/^\d{5}$/.test(cap) && !capToscana)) { if (o['@graph']) visita(o['@graph']); return; } // online o fuori Toscana
-      const prov = capToscana || provDefault;
+      const cT = !capToscana && comune ? nomiComuni.find(c => c.k === norm(comune)) : null;
+      if (!capToscana && !cT && comune && nomiComuni.length && !provDefault) { if (o['@graph']) visita(o['@graph']); return; } // comune fuori Toscana
+      const prov = capToscana || cT?.p || provDefault;
       const org = [].concat(o.organizer || [])[0] || {};
       if (prov && g(o.startDate)) out.push({
         name: titoloBello(typeof o.name === 'string' ? o.name : ''), from: g(o.startDate), to: g(o.endDate) || g(o.startDate), prov, comune: comune || NOMI_PROV[prov],

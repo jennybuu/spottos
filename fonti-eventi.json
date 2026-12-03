@@ -59,13 +59,16 @@
  },
  {
   "nome": "Firenze Fiera – Fortezza da Basso e Palazzo dei Congressi",
-  "url": "https://www.firenzefiera.it/",
+  "url": "https://www.firenzefiera.it/eventi",
   "lettura": "pagina",
   "prov": "FI",
   "comune": "Firenze",
-  "organizzatore": "Firenze Fiera",
-  "filtro": "event|calendario|congress|fier",
-  "max": 40
+  "filtro": "/eventi/\\d+",
+  "max": 60,
+  "elenchi": [
+   "https://www.firenzefiera.it/",
+   "https://www.firenzefiera.it/calendario"
+  ]
  },
  {
   "nome": "Arezzo Fiere e Congressi",
@@ -160,5 +163,206 @@
   "url": "https://www.eventbrite.it/d/italy--grosseto/events/",
   "filtro": "/e/[a-z0-9-]+-\\d+",
   "max": 25
+ },
+ {
+  "nome": "MATO – eventi a Firenze (Manifattura Tabacchi e altri spazi)",
+  "url": "https://ma.to/venue/manifatturatabacchifi",
+  "elenchi": [
+   "https://ma.to/venue/manifatturatabacchifi?page=2",
+   "https://ma.to/venue/manifatturatabacchifi?page=3",
+   "https://ma.to/events/florence",
+   "https://ma.to/venue/thesocialhub.florence",
+   "https://ma.to/venue/tam_festival",
+   "https://ma.to/venue/todomodolibri"
+  ],
+  "filtro": "/event/[a-z0-9-]+-20\\d\\d$",
+  "lettura": "pagina",
+  "prov": "FI",
+  "comune": "Firenze",
+  "max": 60
+ },
+ {
+  "nome": "LibroKilo – libri al chilo (date in Toscana)",
+  "url": "https://librokilo.it/it/appuntamenti/",
+  "filtro": "/appuntamenti/evento/",
+  "lettura": "pagina",
+  "max": 30
+ },
+ {
+  "nome": "Arte della Ceramica – mostre mercato",
+  "url": "https://www.artedellaceramica.net/",
+  "filtro": "fierainternazionale|copia-di-firenze|luccapottery|pietrasanta",
+  "lettura": "pagina",
+  "organizzatore": "Arte della Ceramica",
+  "max": 8
+ },
+ {
+  "nome": "Catalyst – rassegne teatrali Firenze",
+  "url": "https://www.catalyst.it/rassegne-2/",
+  "filtro": "catalyst\\.it/[a-z0-9-]+-20\\d\\d/?$",
+  "lettura": "pagina",
+  "prov": "FI",
+  "comune": "Firenze",
+  "organizzatore": "Catalyst",
+  "max": 20
+ },
+ {
+  "nome": "Veg in Pisa",
+  "url": "https://veginpisa.org/",
+  "singola": true,
+  "lettura": "pagina",
+  "prov": "PI",
+  "comune": "Pisa",
+  "organizzatore": "Veg in Pisa",
+  "max": 0
+ },
+ {
+  "nome": "Piantala Club – mercati di piante (date in Toscana)",
+  "url": "https://piantalaclub.it/pages/events",
+  "filtro": "/products/piantala",
+  "lettura": "pagina",
+  "max": 15
+ },
+ {
+  "nome": "Teatro.it – spettacoli a Firenze",
+  "url": "https://www.teatro.it/spettacoli/firenze",
+  "filtro": "/spettacoli/firenze/[^/]+/20\\d\\d-20\\d\\d/",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "Teatro.it – spettacoli a Prato",
+  "url": "https://www.teatro.it/spettacoli/prato",
+  "filtro": "/spettacoli/prato/[^/]+/20\\d\\d-20\\d\\d/",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "Teatro.it – spettacoli a Pistoia",
+  "url": "https://www.teatro.it/spettacoli/pistoia",
+  "filtro": "/spettacoli/pistoia/[^/]+/20\\d\\d-20\\d\\d/",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "Teatro.it – spettacoli a Pisa",
+  "url": "https://www.teatro.it/spettacoli/pisa",
+  "filtro": "/spettacoli/pisa/[^/]+/20\\d\\d-20\\d\\d/",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "Teatro.it – spettacoli a Livorno",
+  "url": "https://www.teatro.it/spettacoli/livorno",
+  "filtro": "/spettacoli/livorno/[^/]+/20\\d\\d-20\\d\\d/",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "Teatro.it – spettacoli a Lucca",
+  "url": "https://www.teatro.it/spettacoli/lucca",
+  "filtro": "/spettacoli/lucca/[^/]+/20\\d\\d-20\\d\\d/",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "Teatro.it – spettacoli a Massa",
+  "url": "https://www.teatro.it/spettacoli/massa",
+  "filtro": "/spettacoli/massa/[^/]+/20\\d\\d-20\\d\\d/",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "Teatro.it – spettacoli a Arezzo",
+  "url": "https://www.teatro.it/spettacoli/arezzo",
+  "filtro": "/spettacoli/arezzo/[^/]+/20\\d\\d-20\\d\\d/",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "Teatro.it – spettacoli a Siena",
+  "url": "https://www.teatro.it/spettacoli/siena",
+  "filtro": "/spettacoli/siena/[^/]+/20\\d\\d-20\\d\\d/",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "Teatro.it – spettacoli a Grosseto",
+  "url": "https://www.teatro.it/spettacoli/grosseto",
+  "filtro": "/spettacoli/grosseto/[^/]+/20\\d\\d-20\\d\\d/",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "FirenzeToday – eventi",
+  "url": "https://www.firenzetoday.it/eventi/",
+  "filtro": "/eventi/[a-z0-9-]{12,}",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "PisaToday – eventi",
+  "url": "https://www.pisatoday.it/eventi/",
+  "filtro": "/eventi/[a-z0-9-]{12,}",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "LivornoToday – eventi",
+  "url": "https://www.livornotoday.it/eventi/",
+  "filtro": "/eventi/[a-z0-9-]{12,}",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "ArezzoNotizie – eventi",
+  "url": "https://www.arezzonotizie.it/eventi/",
+  "filtro": "/eventi/[a-z0-9-]{12,}",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "OIC Group – congressi a Firenze",
+  "url": "https://www.oic.it/",
+  "filtro": "congress|event|meeting",
+  "lettura": "pagina",
+  "max": 30
+ },
+ {
+  "nome": "CG MKT – congressi ECM (date in Toscana)",
+  "url": "https://cgmkt.it/prossimi-eventi",
+  "filtro": "/event/[a-z0-9-]+",
+  "lettura": "pagina",
+  "max": 40
+ },
+ {
+  "nome": "SIMFER – congressi (date in Toscana)",
+  "url": "https://simfer.it/events/",
+  "elenchi": [
+   "https://simfer.it/eventi/"
+  ],
+  "filtro": "/events/[a-z0-9-]+/?$",
+  "lettura": "pagina",
+  "max": 30
+ },
+ {
+  "nome": "Firenze Marathon Expo",
+  "url": "https://www.firenzemarathon.it/expo/",
+  "singola": true,
+  "lettura": "pagina",
+  "prov": "FI",
+  "comune": "Firenze",
+  "organizzatore": "Firenze Marathon",
+  "max": 0
+ },
+ {
+  "nome": "Pisa Book Festival",
+  "url": "https://www.pisabookfestival.com/",
+  "singola": true,
+  "lettura": "pagina",
+  "prov": "PI",
+  "comune": "Pisa",
+  "organizzatore": "Pisa Book Festival",
+  "max": 0
  }
 ]
